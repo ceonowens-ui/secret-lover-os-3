@@ -1627,12 +1627,10 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 /* PLAY 背景動畫（播歌曲原聲帶時）：夜晚房間插畫＋程式畫的光 */
 #sl-anim { position: absolute; inset: 0; z-index: 1; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; background: #120c1c; }
 #cover-card.sl-anim-on #sl-anim { opacity: 1; visibility: visible; transition: opacity .9s ease; }
-#sl-anim .sl-anim-z { position: absolute; inset: 0; transform-origin: 50% 60%; animation: slPush 26s ease-in-out infinite alternate; }
-#sl-anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55% !important; animation: none !important; visibility: visible !important; transform: none !important; }
+#sl-anim .sl-anim-z { position: absolute; inset: 0; }
+#sl-anim img { display: none !important; }  /* 圖由 anim.js 畫在 canvas 上（連同鏡頭推近） */
 #sl-anim canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #sl-anim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%, transparent 58%, rgba(8,8,9,.7) 82%, #080809 100%); }
-@keyframes slPush { from { transform: scale(1); } to { transform: scale(1.07) translateY(-1.2%); } }
-@media (prefers-reduced-motion: reduce) { #sl-anim .sl-anim-z { animation: none; } }
 
 </style>
 </head>
@@ -1645,7 +1643,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       <div class="cover-card has-video cover-video-on" id="cover-card">
         <img id="cover-img" src="score-cover.jpg" alt="">
         <video id="cover-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="score-cover.jpg" src="cover.mp4"></video>
-        <div id="sl-anim" aria-hidden="true"><div class="sl-anim-z"><img src="images/songs-cover.jpg" alt="" decoding="async"><canvas></canvas></div></div>
+        <div id="sl-anim" aria-hidden="true"><div class="sl-anim-z"><img src="images/play-walk.jpg" alt="" decoding="async"><canvas></canvas></div></div>
         <div class="cover-shade"></div>
       </div>
       <div class="np-card">
@@ -3665,35 +3663,45 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 })();
 </script>
 <script id="sl-anim">
-/* PLAY 背景動畫：播「歌曲原聲帶」時，封面換成夜晚房間插畫，用程式做出卡通感的動態
- * （串燈閃、蠟燭晃、月亮發光、星星眨眼、偶爾流星、粉色光點往上飄、畫面慢慢推近）
- * 配樂原聲帶照舊用主封面影片。系統設定「減少動態」時只留靜態光暈。 */
+/* PLAY 背景動畫（30 秒一輪）：播「歌曲原聲帶」時，背景換成漫畫插畫「兩個人走在校園小路、頭上是星空」。
+ * 圖本身不動，程式做出：鏡頭慢慢往前推（像跟著他們往前走）、路燈微微閃、月亮發光、星星眨眼、偶爾流星、粉色花瓣飄落。
+ * 30 秒走到底後暗一下、從頭再走一次。配樂原聲帶照舊用主封面影片。系統設定「減少動態」時只畫一張靜態圖。 */
 (function () {
   "use strict";
   var E = window.__skyEngine, card = document.getElementById("cover-card"), box = document.getElementById("sl-anim");
   if (!E || !card || !box) return;
-  var cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
-  var IMG = 1024, FOCUS_Y = 0.55;   /* 圖是正方形；直的畫面左右會裁掉，上下以 55% 為中心 */
+  var img = box.querySelector("img"), cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
+  var IW = 864, IH = 1536;          /* 原圖大小；下面的位置都是在原圖上量的像素 */
+  var LOOP = 30, PUSH = 0.22, Z0 = 1.08, FADE = 1.2;
+  var FOCUS = { x: 548, y: 1060 };  /* 鏡頭往這裡推：小路盡頭的校門 */
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 圖上的位置（0～1，以 1024×1024 原圖量的） */
-  var LIGHTS = [[.122,.037],[.122,.135],[.122,.238],[.122,.33],[.122,.435],[.122,.525],[.122,.605],
-                [.95,.035],[.95,.14],[.95,.23],[.95,.325],[.95,.43],[.95,.525]].map(function (p, i) { return { x: p[0], y: p[1], ph: i * 1.7, sp: .9 + (i % 4) * .35 }; });
-  var CANDLE = { x: .516, y: .705 }, MOON = { x: .727, y: .207 };
+  var LAMPS = [[68, 612, 150], [250, 858, 86], [334, 972, 56], [760, 905, 80], [690, 968, 54], [572, 1000, 30]]
+    .map(function (l, i) { return { x: l[0], y: l[1], r: l[2], ph: i * 1.9, sp: .8 + (i % 3) * .4 }; });
+  var MOON = { x: 660, y: 155 };
+  var BIG = [[565, 45], [433, 92], [495, 248], [410, 313], [722, 270], [540, 385], [598, 470], [790, 32], [752, 78], [388, 153], [540, 150]];
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var STARS = []; for (var i = 0; i < 26; i++) STARS.push({ x: rnd(.2, .88), y: rnd(.03, .25), r: rnd(.004, .009), ph: rnd(0, 6.3), sp: rnd(.6, 1.6) });
-  var MOTES = []; for (i = 0; i < 22; i++) MOTES.push(newMote(true));
-  function newMote(any) { return { x: rnd(.05, .95), y: any ? rnd(.1, 1.05) : rnd(.95, 1.08), r: rnd(.005, .011), v: rnd(.014, .032), dr: rnd(-.01, .01), ph: rnd(0, 6.3) }; }
-  var shoot = null, nextShoot = 2.5;
+  function inSky(x, y) {            /* 樹中間露出來的天空 */
+    if (y < 200) return x > 260 && x < 850;
+    if (y < 450) return x > 300 && x < 700;
+    if (y < 640) return x > 460 && x < 630;
+    return false;
+  }
+  var STARS = BIG.map(function (p) { return { x: p[0], y: p[1], r: rnd(9, 13), ph: rnd(0, 6.3), sp: rnd(.5, 1.1) }; });
+  while (STARS.length < 34) { var sx = rnd(260, 850), sy = rnd(10, 620); if (inSky(sx, sy)) STARS.push({ x: sx, y: sy, r: rnd(5, 8), ph: rnd(0, 6.3), sp: rnd(.7, 1.7) }); }
+  var PETALS = []; for (var i = 0; i < 20; i++) PETALS.push(newPetal(true));
+  function newPetal(any) { return { x: rnd(-40, IW + 40), y: any ? rnd(-60, IH) : rnd(-120, -30), s: rnd(7, 13), v: rnd(34, 62), sw: rnd(18, 42), ph: rnd(0, 6.3), rot: rnd(0, 6.3), vr: rnd(-1.2, 1.2) }; }
+  var shoot = null, nextShoot = 4;
 
-  var W = 0, H = 0, S = 0, OX = 0, OY = 0, dpr = 1;
+  var W = 0, H = 0, dpr = 1, S0 = 1, OX0 = 0, OY0 = 0;
   function size() {
     var r = box.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
     W = r.width; H = r.height; if (!W || !H) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    S = Math.max(W, H); OX = (W - S) / 2; OY = (H - S) * FOCUS_Y;
+    S0 = Math.max(W / IW, H / IH) * Z0;
+    OX0 = Math.min(0, Math.max(W - IW * S0, W / 2 - 0.55 * IW * S0));   /* 兩個人大約在畫面中間 */
+    OY0 = H - IH * S0;                                                    /* 圖的底對齊畫面底 */
   }
-  function px(x) { return OX + x * S; } function py(y) { return OY + y * S; }
   function glow(x, y, rad, rgb, a) {
     if (a <= 0) return;
     var g = ctx.createRadialGradient(x, y, 0, x, y, rad);
@@ -3701,63 +3709,79 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
   }
   function sparkle(x, y, r, a) {   /* 卡通四角星 */
-    ctx.globalAlpha = a; ctx.fillStyle = "#fff2f8"; ctx.beginPath();
+    ctx.globalAlpha = a; ctx.fillStyle = "#fff6fb"; ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
     ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.globalAlpha = 1;
   }
+  function petal(p) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(p.rot * 1.3)));
+    ctx.globalAlpha = .9; ctx.fillStyle = "#f7b8d2"; ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * .62, 0, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = .55; ctx.fillStyle = "#ffe3ef"; ctx.beginPath(); ctx.ellipse(-p.s * .25, -p.s * .15, p.s * .45, p.s * .25, 0, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
 
-  var last = 0, raf = 0;
-  function draw(ts) {
-    var t = ts / 1000, dt = last ? Math.min(.05, t - last) : 0; last = t;
+  var last = 0, raf = 0, t0 = 0;
+  function frame(ts) {
+    var t = ts / 1000; if (!t0) t0 = t;
+    var dt = last ? Math.min(.05, t - last) : 0; last = t;
+    var k = reduce ? 0 : ((t - t0) % LOOP) / LOOP;
+    var z = 1 + PUSH * k, S = S0 * z;
+    var fx = OX0 + FOCUS.x * S0, fy = OY0 + FOCUS.y * S0;       /* 推近時，校門那一點留在原地 */
+    var ox = fx - FOCUS.x * S, oy = fy - FOCUS.y * S;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, IW, IH);
+
     ctx.globalCompositeOperation = "lighter";
-    var u = S / IMG;
-    MOON && glow(px(MOON.x), py(MOON.y), 70 * u, "255,214,236", .22 + .08 * Math.sin(t * .8));
-    LIGHTS.forEach(function (l) {
-      var a = .42 + .3 * Math.sin(t * l.sp * 2 + l.ph) + .12 * Math.sin(t * 7.3 + l.ph * 3);
-      glow(px(l.x), py(l.y), 34 * u, "255,196,150", Math.max(.08, a));
+    glow(MOON.x, MOON.y, 120, "255,226,240", .2 + .07 * Math.sin(t * .7));
+    LAMPS.forEach(function (l) {
+      var a = .34 + .1 * Math.sin(t * l.sp * 1.6 + l.ph) + .05 * Math.sin(t * 8.3 + l.ph * 3);
+      glow(l.x, l.y, l.r, "255,200,140", a);
     });
-    var fl = .55 + .18 * Math.sin(t * 9.1) + .12 * Math.sin(t * 15.7) + .08 * Math.sin(t * 3.3);
-    glow(px(CANDLE.x), py(CANDLE.y), 120 * u, "255,170,160", fl * .5);
-    glow(px(CANDLE.x), py(CANDLE.y - .012), 34 * u, "255,226,190", fl);
     ctx.globalCompositeOperation = "source-over";
     STARS.forEach(function (s) {
       var a = Math.pow(Math.max(0, Math.sin(t * s.sp + s.ph)), 3);
-      if (a > .05) sparkle(px(s.x), py(s.y), s.r * S * (.6 + a * .6), a * .9);
+      if (a > .05) sparkle(s.x, s.y, s.r * (.6 + a * .7), a * .95);
     });
     if (!reduce) {
       nextShoot -= dt;
-      if (!shoot && nextShoot <= 0) { shoot = { x: rnd(.25, .6), y: rnd(.03, .12), k: 0 }; }
+      if (!shoot && nextShoot <= 0) shoot = { x: rnd(420, 760), y: rnd(30, 200), k: 0 };
       if (shoot) {
-        shoot.k += dt / 1.1; var k = shoot.k, hx = px(shoot.x + k * .3), hy = py(shoot.y + k * .14), len = 90 * u;
-        var g = ctx.createLinearGradient(hx, hy, hx - len, hy - len * .47);
-        var fa = k < .2 ? k / .2 : 1 - (k - .2) / .8; g.addColorStop(0, "rgba(255,240,248," + fa + ")"); g.addColorStop(1, "rgba(255,180,215,0)");
-        ctx.strokeStyle = g; ctx.lineWidth = 2.2 * u + .6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - len, hy - len * .47); ctx.stroke();
-        if (k >= 1) { shoot = null; nextShoot = rnd(6, 11); }
+        shoot.k += dt / 1.1; var q = shoot.k, hx = shoot.x - q * 230, hy = shoot.y + q * 110, len = 150;
+        var g = ctx.createLinearGradient(hx, hy, hx + len, hy - len * .48);
+        var fa = q < .2 ? q / .2 : Math.max(0, 1 - (q - .2) / .8);
+        g.addColorStop(0, "rgba(255,244,250," + fa + ")"); g.addColorStop(1, "rgba(255,180,215,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + len, hy - len * .48); ctx.stroke();
+        if (q >= 1) { shoot = null; nextShoot = rnd(7, 12); }
       }
-      MOTES.forEach(function (m, i) {
-        m.y -= m.v * dt; m.x += (m.dr + .006 * Math.sin(t + m.ph)) * dt;
-        if (m.y < -.05) MOTES[i] = newMote(false);
-        var a = .35 + .3 * Math.sin(t * 1.4 + m.ph); ctx.globalCompositeOperation = "lighter";
-        glow(px(m.x), py(m.y), m.r * S * 2.8, "247,184,210", a * .85); ctx.globalCompositeOperation = "source-over";
+      PETALS.forEach(function (p, j) {
+        p.y += p.v * dt; p.x += Math.sin(t * .9 + p.ph) * p.sw * dt - 6 * dt; p.rot += p.vr * dt;
+        if (p.y > IH + 40) PETALS[j] = newPetal(false);
+        petal(p);
       });
+      /* 30 秒走到底：暗一下再從頭 */
+      var sec = k * LOOP, veil = sec < FADE ? 1 - sec / FADE : sec > LOOP - FADE ? (sec - (LOOP - FADE)) / FADE : 0;
+      if (veil > 0) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "rgba(10,7,18," + (veil * .9) + ")"; ctx.fillRect(0, 0, W, H); }
     }
-    if (running() && !reduce) raf = requestAnimationFrame(draw); else raf = 0;
+    if (running() && !reduce) raf = requestAnimationFrame(frame); else raf = 0;
   }
 
-  function isSongs() { var g = E.cur(), t = E.tracks && E.tracks[g]; return !!(t && t.album === "songs"); }
+  function isSongs() { var g = E.cur(), tr = E.tracks && E.tracks[g]; return !!(tr && tr.album === "songs"); }
   function running() {
     var scr = document.getElementById("screen-player");
     return card.classList.contains("sl-anim-on") && !document.hidden && !!(scr && scr.classList.contains("active"));
   }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function update() {
     card.classList.toggle("sl-anim-on", isSongs());
-    if (running()) { size(); if (!raf) { last = 0; raf = requestAnimationFrame(draw); } }
+    if (running()) { size(); kick(); }
   }
   E.onChange(update);
   document.addEventListener("sl:screen", function () { setTimeout(update, 30); });
   document.addEventListener("visibilitychange", update);
-  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (running() && !raf) raf = requestAnimationFrame(draw); }).observe(box);
+  img.addEventListener("load", function () { size(); kick(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (card.classList.contains("sl-anim-on")) kick(); }).observe(box);
   update();
 })();
 </script>
