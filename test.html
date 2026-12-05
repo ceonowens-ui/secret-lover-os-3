@@ -1621,6 +1621,9 @@ body:not(.cp-player-visible) #__presence { display: none; }
 /* 英文版：SHOP 標題比較寬，往下讓出右上角「Enter redeem code」 */
 html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !important; }
 
+/* 封面照片比較亮：SHOP 背景壓暗，白字才看得清楚 */
+.sv3 .sv3-bg-img { filter: brightness(.5) saturate(.9); }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1665,7 +1668,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== FEED：心情牆 ========== -->
   <section id="screen-mood" class="screen screen-sub sl-feed">
     <div class="slf-hero">
-      <img class="slf-hero-img" src="images/reveal.jpg" alt="" decoding="async">
+      <img class="slf-hero-img" src="score-cover.jpg" alt="" decoding="async">
       <div class="slf-hero-shade" aria-hidden="true"></div>
       <div class="slf-top">MOOD WALL</div>
       <div class="slf-mast">
@@ -1690,7 +1693,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== SHOP：購買（照 CHANCE SHOP 版面，文字照舊） ========== -->
   <section id="screen-merch" class="screen screen-sub">
     <div id="tk-root" class="tk"><div class="sv3">
-      <div class="sv3-bg"><img class="sv3-bg-img" width="1080" height="1620" decoding="async" src="full-cover.jpg" alt=""><div class="sv3-bg-left"></div><div class="sv3-bg-fade"></div></div>
+      <div class="sv3-bg"><img class="sv3-bg-img" width="960" height="960" decoding="async" src="score-cover.jpg" alt=""><div class="sv3-bg-left"></div><div class="sv3-bg-fade"></div></div>
       <div class="sv3-wrap">
         <section class="sv3-cover">
           <header class="sv3-top">
@@ -1719,7 +1722,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
             <h2 class="sv3-block-h">先試聽，喜歡再收藏</h2>
             <p class="sv3-bdm-sub"><span>購買後永久解鎖，隨時回到劇中的聲音。</span></p>
             <div class="sv3-bdm-grid">
-              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="full-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$299</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
+              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="score-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$299</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
               <button type="button" class="sv3-bdm-it" data-buy="score"><img src="score-cover.jpg" alt="" loading="lazy"><b>原創配樂集</b><em>NT$299</em><span>收錄 21 段劇情原創配樂</span><i>選這個</i></button>
             </div>
           </div>
@@ -1749,7 +1752,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== OWN：解鎖（照 CHANCE OWN 版面，文字照舊） ========== -->
   <section id="screen-purchase" class="screen screen-sub">
     <div class="own-b-hero">
-      <img class="own-b-photo" src="images/reveal.jpg" width="600" height="900" alt="秘密關係" decoding="async">
+      <img class="own-b-photo" src="score-cover.jpg" width="960" height="960" alt="秘密關係" decoding="async">
       <div class="own-b-shade" aria-hidden="true"></div>
       <div class="own-b-top">
         <button type="button" class="own-b-back" id="own-b-back" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg></button>
@@ -1865,7 +1868,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     return { n: i + 1, title: r[0], subtitle: "劇情原創配樂 · Scene " + (i + 1 < 10 ? "0" : "") + (i + 1),
       free: r[1], audioPath: r[2], protectedPath: r[3] };
   });
-  SONGS.forEach(function (t) { t.category = "songs"; t.art = "full-cover.jpg"; });
+  SONGS.forEach(function (t) { t.category = "songs"; t.art = "score-cover.jpg"; });
   SCORE.forEach(function (t) { t.category = "score"; t.art = "score-cover.jpg"; });
 
   window.SL = {
@@ -1873,7 +1876,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     songs: SONGS,
     score: SCORE,
     albums: {
-      songs: { title: "歌曲原聲帶", sub: "12 Songs", cover: "full-cover.jpg", label: "SECRET LOVER" },
+      songs: { title: "歌曲原聲帶", sub: "12 Songs", cover: "score-cover.jpg", label: "SECRET LOVER" },
       score: { title: "配樂原聲帶", sub: "21 Scenes", cover: "score-cover.jpg", label: "ORIGINAL SCORE" }
     },
     artist: "秘密關係",
@@ -1883,11 +1886,11 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     popular: [["songs", 5], ["songs", 0], ["songs", 1], ["score", 0], ["score", 20], ["songs", 4]],
     dotLabels: ["拓", "晞"],
     products: {
-      complete: { key: "complete", name: "完整原聲典藏版", price: 499, badge: "最完整收藏", img: "images/reveal.jpg",
+      complete: { key: "complete", name: "完整原聲典藏版", price: 499, badge: "最完整收藏", img: "score-cover.jpg",
         sub: "兩套分開購買原價 NT$598，典藏版現省 NT$99",
         feats: ["一次收藏完整 33 軌原聲", "12 軌歌曲＋21 段劇情配樂", "永久解鎖完整播放器"],
         btn: "立即收藏完整原聲｜NT$499" },
-      songs: { key: "songs", name: "歌曲原聲帶", price: 299, img: "full-cover.jpg",
+      songs: { key: "songs", name: "歌曲原聲帶", price: 299, img: "score-cover.jpg",
         feats: ["收錄 12 軌歌曲與伴奏版本", "不限次數永久收聽", "可加入手機主畫面"],
         btn: "立即解鎖歌曲原聲帶｜NT$299" },
       score: { key: "score", name: "原創配樂集", price: 299, img: "score-cover.jpg",

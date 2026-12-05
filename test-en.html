@@ -1621,6 +1621,9 @@ body:not(.cp-player-visible) #__presence { display: none; }
 /* 英文版：SHOP 標題比較寬，往下讓出右上角「Enter redeem code」 */
 html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !important; }
 
+/* 封面照片比較亮：SHOP 背景壓暗，白字才看得清楚 */
+.sv3 .sv3-bg-img { filter: brightness(.5) saturate(.9); }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1665,7 +1668,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== FEED：心情牆 ========== -->
   <section id="screen-mood" class="screen screen-sub sl-feed">
     <div class="slf-hero">
-      <img class="slf-hero-img" src="images/reveal.jpg" alt="" decoding="async">
+      <img class="slf-hero-img" src="score-cover.jpg" alt="" decoding="async">
       <div class="slf-hero-shade" aria-hidden="true"></div>
       <div class="slf-top">MOOD WALL</div>
       <div class="slf-mast">
@@ -1690,7 +1693,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== SHOP：購買（照 CHANCE SHOP 版面，文字照舊） ========== -->
   <section id="screen-merch" class="screen screen-sub">
     <div id="tk-root" class="tk"><div class="sv3">
-      <div class="sv3-bg"><img class="sv3-bg-img" width="1080" height="1620" decoding="async" src="full-cover.jpg" alt=""><div class="sv3-bg-left"></div><div class="sv3-bg-fade"></div></div>
+      <div class="sv3-bg"><img class="sv3-bg-img" width="960" height="960" decoding="async" src="score-cover.jpg" alt=""><div class="sv3-bg-left"></div><div class="sv3-bg-fade"></div></div>
       <div class="sv3-wrap">
         <section class="sv3-cover">
           <header class="sv3-top">
@@ -1719,7 +1722,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
             <h2 class="sv3-block-h">Preview first, collect what you love</h2>
             <p class="sv3-bdm-sub"><span>One purchase unlocks forever — return to the sound of the story anytime.</span></p>
             <div class="sv3-bdm-grid">
-              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="full-cover.jpg" alt="" loading="lazy"><b>Songs Album</b><em>NT$299</em><span>12 tracks incl. instrumental versions</span><i>Choose</i></button>
+              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="score-cover.jpg" alt="" loading="lazy"><b>Songs Album</b><em>NT$299</em><span>12 tracks incl. instrumental versions</span><i>Choose</i></button>
               <button type="button" class="sv3-bdm-it" data-buy="score"><img src="score-cover.jpg" alt="" loading="lazy"><b>Original Score</b><em>NT$299</em><span>21 original scene score pieces</span><i>Choose</i></button>
             </div>
           </div>
@@ -1749,7 +1752,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   <!-- ========== OWN：解鎖（照 CHANCE OWN 版面，文字照舊） ========== -->
   <section id="screen-purchase" class="screen screen-sub">
     <div class="own-b-hero">
-      <img class="own-b-photo" src="images/reveal.jpg" width="600" height="900" alt="Secret Lover" decoding="async">
+      <img class="own-b-photo" src="score-cover.jpg" width="960" height="960" alt="Secret Lover" decoding="async">
       <div class="own-b-shade" aria-hidden="true"></div>
       <div class="own-b-top">
         <button type="button" class="own-b-back" id="own-b-back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg></button>
@@ -1865,7 +1868,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     return { n: i + 1, title: r[0], subtitle: "Original Score · Scene " + (i + 1 < 10 ? "0" : "") + (i + 1),
       free: r[1], audioPath: r[2], protectedPath: r[3] };
   });
-  SONGS.forEach(function (t) { t.category = "songs"; t.art = "full-cover.jpg"; });
+  SONGS.forEach(function (t) { t.category = "songs"; t.art = "score-cover.jpg"; });
   SCORE.forEach(function (t) { t.category = "score"; t.art = "score-cover.jpg"; });
 
   window.SL = {
@@ -1873,7 +1876,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     songs: SONGS,
     score: SCORE,
     albums: {
-      songs: { title: "Songs Album", sub: "12 Songs", cover: "full-cover.jpg", label: "SECRET LOVER" },
+      songs: { title: "Songs Album", sub: "12 Songs", cover: "score-cover.jpg", label: "SECRET LOVER" },
       score: { title: "Original Score", sub: "21 Scenes", cover: "score-cover.jpg", label: "ORIGINAL SCORE" }
     },
     artist: "Secret Lover",
@@ -1883,11 +1886,11 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     popular: [["songs", 5], ["songs", 0], ["songs", 1], ["score", 0], ["score", 20], ["songs", 4]],
     dotLabels: ["T", "X"],
     products: {
-      complete: { key: "complete", name: "Complete Collection", price: 499, badge: "Best value", img: "images/reveal.jpg",
+      complete: { key: "complete", name: "Complete Collection", price: 499, badge: "Best value", img: "score-cover.jpg",
         sub: "NT$598 if bought separately — save NT$99 with the Complete Collection",
         feats: ["All 33 tracks in one collection", "12 songs + 21 scene score pieces", "Unlocks the full player forever"],
         btn: "Get the Complete OST | NT$499" },
-      songs: { key: "songs", name: "Songs Album", price: 299, img: "full-cover.jpg",
+      songs: { key: "songs", name: "Songs Album", price: 299, img: "score-cover.jpg",
         feats: ["12 tracks incl. instrumental versions", "Unlimited listening, forever", "Add to your phone home screen"],
         btn: "Unlock the Songs Album | NT$299" },
       score: { key: "score", name: "Original Score", price: 299, img: "score-cover.jpg",
