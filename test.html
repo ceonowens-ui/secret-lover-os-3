@@ -1644,6 +1644,11 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #screen-mood.sl-feed .slf-card { background: rgba(16,12,22,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 #screen-mood.sl-feed .slf-note { background: rgba(16,12,22,.74); border-color: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
+/* SHOP：閉源主張 */
+.sv3 .sl-only { margin: 8px 0 0; font-size: 15px; letter-spacing: .08em; color: rgba(247,184,210,.92); }
+/* OWN：收藏編號 */
+.sl-collector { margin: 14px 0 4px; font-family: 'Bodoni Moda', Georgia, serif; font-size: 20px; letter-spacing: .06em; color: #f7b8d2; }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1720,7 +1725,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
           <header class="sv3-top">
             <div class="sv3-brand bd">Unlock the Soundtrack</div>
             <h1 class="sv3-h1">秘密關係</h1>
-            <p class="sv3-sub sl-sub">解鎖《秘密關係》完整原聲</p>
+            <p class="sv3-sub sl-sub">只在這裡聽得到的《秘密關係》原聲</p>
+            <p class="sl-only">不上串流 · 一次買斷，永久擁有</p>
           </header>
           <button type="button" class="sv3-ts tk-acct" data-act="own">輸入兌換碼</button>
         </section>
@@ -1731,10 +1737,10 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
               <div><h2 class="sv3-block-h">完整原聲典藏版</h2><p class="sv3-lead">最完整收藏</p></div>
               <div class="sv3-ticket"><svg viewBox="0 0 230 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="典藏版"><defs><linearGradient id="sv3pg" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#271d27"></stop><stop offset=".55" stop-color="#18111a"></stop><stop offset="1" stop-color="#0e0a10"></stop></linearGradient><radialGradient id="sv3mn" cx=".37" cy=".31"><stop offset="0" stop-color="#ffd6e7"></stop><stop offset=".42" stop-color="#c25c8a"></stop><stop offset="1" stop-color="#2a1020"></stop></radialGradient><filter id="sv3paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" result="n"></feTurbulence><feColorMatrix in="n" type="saturate" values="0"></feColorMatrix><feComponentTransfer><feFuncA type="linear" slope=".055"></feFuncA></feComponentTransfer></filter><mask id="sv3notch"><rect width="230" height="136" fill="#fff"></rect><circle cx="158" cy="0" r="5" fill="#000"></circle><circle cx="158" cy="136" r="5" fill="#000"></circle></mask></defs><g mask="url(#sv3notch)"><rect x="1" y="1" width="228" height="134" rx="8" fill="url(#sv3pg)" stroke="#e59ab9" stroke-width="1.1"></rect><rect x="1" y="1" width="228" height="134" rx="8" filter="url(#sv3paper)" opacity=".85"></rect></g><line x1="158" y1="10" x2="158" y2="126" stroke="#e59ab9" stroke-width=".9" stroke-dasharray="4 5" opacity=".8"></line><circle cx="122" cy="66" r="30" fill="url(#sv3mn)" opacity=".9"></circle></svg></div>
             </div>
-            <p class="sv3-block-m">一次收藏完整 33 軌原聲<br>12 軌歌曲＋21 段劇情配樂<br>永久解鎖完整播放器<br><span class="num">NT$499</span></p>
-            <span class="sv3-go sv3-buy on">立即收藏完整原聲 <small>NT$499</small></span>
+            <p class="sv3-block-m">一次收藏完整 33 軌原聲<br>12 軌歌曲＋21 段劇情配樂<br>永久解鎖完整播放器<br><span class="num">NT$699</span></p>
+            <span class="sv3-go sv3-buy on">立即收藏完整原聲 <small>NT$699</small></span>
           </button>
-          <p class="sl-save">兩套分開購買原價 NT$598，典藏版現省 NT$99</p>
+          <p class="sl-save">兩套分開購買 NT$898，典藏版現省 NT$199</p>
         </section>
         <div class="sv3-divide"></div>
         <section class="sv3-sec" id="sv3-merch">
@@ -1743,8 +1749,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
             <h2 class="sv3-block-h">先試聽，喜歡再收藏</h2>
             <p class="sv3-bdm-sub"><span>購買後永久解鎖，隨時回到劇中的聲音。</span></p>
             <div class="sv3-bdm-grid">
-              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="images/songs-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$299</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
-              <button type="button" class="sv3-bdm-it" data-buy="score"><img src="score-cover.jpg" alt="" loading="lazy"><b>原創配樂集</b><em>NT$299</em><span>收錄 21 段劇情原創配樂</span><i>選這個</i></button>
+              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="images/songs-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$399</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
+              <button type="button" class="sv3-bdm-it" data-buy="score"><img src="score-cover.jpg" alt="" loading="lazy"><b>原創配樂集</b><em>NT$499</em><span>收錄 21 段劇情原創配樂</span><i>選這個</i></button>
             </div>
           </div>
         </section>
@@ -1806,6 +1812,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       <div class="pass-card own-u">
         <div class="own-collection-title"><div>FULL ALBUM UNLOCKED</div><h1 id="unlocked-title">已解鎖</h1></div>
         <div class="pass-count" id="unlocked-desc"></div>
+        <div class="sl-collector" id="own-collector" hidden></div>
         <div class="pass-next" id="owned-list"></div>
         <div class="pass-cta">
           <button type="button" class="pass-play" id="btn-goto-player">▶ 前往聽歌</button>
@@ -1864,8 +1871,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     { n: 12, title: "留下來愛我（伴奏）",     subtitle: "instrumental", free: false, protectedPath: "songs/12.mp3" }
   ];
   var SCORE = [
-    ["我們之間的祕密", false, "songs/01.mp3", null],
-    ["真的喜歡是藏不住的", false, "songs/02.mp3", null],
+    ["我們之間的祕密", false, null, "os3/01.mp3"],
+    ["真的喜歡是藏不住的", false, null, "os3/02.mp3"],
     ["假裝教你戀愛", false, null, "os3/03.mp3"],
     ["越界以後", false, null, "os3/04.mp3"],
     ["Sometimes, I See You", false, null, "os3/05.mp3"],
@@ -1911,16 +1918,16 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     popular: [["songs", 5], ["songs", 0], ["songs", 1], ["score", 0], ["score", 20], ["songs", 4]],
     dotLabels: ["拓", "晞"],
     products: {
-      complete: { key: "complete", name: "完整原聲典藏版", price: 499, badge: "最完整收藏", img: "images/complete.jpg",
-        sub: "兩套分開購買原價 NT$598，典藏版現省 NT$99",
-        feats: ["一次收藏完整 33 軌原聲", "12 軌歌曲＋21 段劇情配樂", "永久解鎖完整播放器"],
-        btn: "立即收藏完整原聲｜NT$499" },
-      songs: { key: "songs", name: "歌曲原聲帶", price: 299, img: "images/songs-cover.jpg",
-        feats: ["收錄 12 軌歌曲與伴奏版本", "不限次數永久收聽", "可加入手機主畫面"],
-        btn: "立即解鎖歌曲原聲帶｜NT$299" },
-      score: { key: "score", name: "原創配樂集", price: 299, img: "score-cover.jpg",
-        feats: ["收錄 21 段劇情原創配樂", "不限次數永久收聽", "可加入手機主畫面"],
-        btn: "立即解鎖原創配樂集｜NT$299" }
+      complete: { key: "complete_v2", name: "完整原聲典藏版", price: 699, badge: "最完整收藏", img: "images/complete.jpg",
+        sub: "兩套分開購買 NT$898，典藏版現省 NT$199",
+        feats: ["不上串流，只在這裡聽得到", "一次收藏完整 33 軌原聲", "12 軌歌曲＋21 段劇情配樂", "一次買斷，永久擁有"],
+        btn: "立即收藏完整原聲｜NT$699" },
+      songs: { key: "songs_v2", name: "歌曲原聲帶", price: 399, img: "images/songs-cover.jpg",
+        feats: ["收錄 12 軌歌曲與伴奏版本", "不上串流，只在這裡聽得到", "一次買斷，永久收聽"],
+        btn: "立即解鎖歌曲原聲帶｜NT$399" },
+      score: { key: "score_v2", name: "原創配樂集", price: 499, img: "score-cover.jpg",
+        feats: ["收錄 21 段劇情原創配樂", "不上串流，只在這裡聽得到", "一次買斷，永久收聽"],
+        btn: "立即解鎖原創配樂集｜NT$499" }
     },
     moodWall: {
       tags: ["心動", "想抱", "單曲循環", "哭了", "好乖", "留下來", "晴天", "繞回你", "越界", "暗戀", "告白", "捨不得", "重看一次", "拓晞"],
@@ -1957,6 +1964,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       previewStart: "試聽 30 秒 · 解鎖就能聽完整首",
       previewEnd: "試聽結束 · 解鎖歌曲原聲帶聽完整首",
       scoreLocked: "配樂原聲帶要解鎖才能聽",
+      collector: "你是第 {n} 位收藏者",
       repeatOn: "單曲重複 · 開", repeatOff: "單曲重複 · 關"
     }
   };
@@ -2015,7 +2023,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     var list = Array.isArray(prev.entries) ? prev.entries.slice() : (prev.email && prev.code ? [{ email: prev.email, code: prev.code, product: prev.product || "", unlockType: prev.unlockType || "" }] : []);
     var nt = typeOfEntry(data);
     list = list.filter(function (e) { return typeOfEntry(e) !== nt; });
-    list.push({ email: data.email, code: data.code, product: data.product || "", unlockType: data.unlockType || "" });
+    list.push({ email: data.email, code: data.code, product: data.product || "", unlockType: data.unlockType || "", collectorNo: data.collectorNo || null });
     lsSet(LSU, { unlocked: true, entries: list });
     fire(); paint();
   }
@@ -3562,7 +3570,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       try { localStorage.setItem("slv3:lastEmail", em); } catch (e) {}
       btn.disabled = true; var label = btn.textContent; btn.textContent = T.ordering;
       fetch(W + "/ecpay/create", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productKey: key, email: em, ref: getRef() }) })
+        body: JSON.stringify({ productKey: (P[key] && P[key].key) || key, email: em, ref: getRef() }) })
         .then(function (r) { return r.text(); })
         .then(function (html) {
           if (html.indexOf("<form") < 0) throw new Error("bad");
@@ -3603,6 +3611,25 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     $("owned-list").innerHTML = '<div>' + (o.songs ? "✓ " : "· ") + T.listSongs + (o.songs ? "" : T.notYet) + '</div><div>' + (o.score ? "✓ " : "· ") + T.listScore + (o.score ? "" : T.notYet) + "</div>";
     $("btn-unlock-more").hidden = both;
     $("unlocked-plan-note").textContent = both ? T.planBoth : o.songs ? T.planSongs : T.planScore;
+    /* 收藏編號：有好幾組碼時顯示最早的那個號碼 */
+    var nos = U.list().map(function (e) { return e.collectorNo; }).filter(Boolean), cEl = $("own-collector");
+    if (cEl) {
+      if (nos.length) { var n = Math.min.apply(null, nos); cEl.textContent = T.collector.replace("{n}", String(n).padStart(4, "0")); cEl.hidden = false; }
+      else cEl.hidden = true;
+    }
+    backfill();
+  }
+  /* 之前就解鎖、還沒有編號的人：背景問一次後台補上（不改解鎖狀態） */
+  var asked = {};
+  function backfill() {
+    U.list().forEach(function (e) {
+      if (e.collectorNo || !e.email || !e.code || asked[e.code]) return;
+      asked[e.code] = 1;
+      fetch(W + "/verify", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ email: e.email, code: e.code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok && d.collectorNo) U.save({ email: e.email, code: e.code, product: e.product || d.product || "", unlockType: e.unlockType || d.unlockType || "", collectorNo: d.collectorNo }); paint(); })
+        .catch(function () {});
+    });
   }
 
   $("btn-redeem").addEventListener("click", function () {
@@ -3618,7 +3645,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       .then(function (data) {
         btn.disabled = false;
         if (!data || !data.ok) { toast((data && data.message) || T.badCode); return; }
-        U.save({ email: email, code: code, product: data.product || "", unlockType: data.unlockType || "" });
+        U.save({ email: email, code: code, product: data.product || "", unlockType: data.unlockType || "", collectorNo: data.collectorNo || null });
         $("sl-unlock-form").__keep = false;
         $("in-code").value = "";
         paint();
