@@ -1624,6 +1624,16 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 /* 封面照片比較亮：SHOP 背景壓暗，白字才看得清楚 */
 .sv3 .sv3-bg-img { filter: brightness(.5) saturate(.9); }
 
+/* PLAY 背景動畫（播歌曲原聲帶時）：夜晚房間插畫＋程式畫的光 */
+#sl-anim { position: absolute; inset: 0; z-index: 1; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; background: #120c1c; }
+#cover-card.sl-anim-on #sl-anim { opacity: 1; visibility: visible; transition: opacity .9s ease; }
+#sl-anim .sl-anim-z { position: absolute; inset: 0; transform-origin: 50% 60%; animation: slPush 26s ease-in-out infinite alternate; }
+#sl-anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55% !important; animation: none !important; visibility: visible !important; transform: none !important; }
+#sl-anim canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sl-anim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%, transparent 58%, rgba(8,8,9,.7) 82%, #080809 100%); }
+@keyframes slPush { from { transform: scale(1); } to { transform: scale(1.07) translateY(-1.2%); } }
+@media (prefers-reduced-motion: reduce) { #sl-anim .sl-anim-z { animation: none; } }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1635,6 +1645,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       <div class="cover-card has-video cover-video-on" id="cover-card">
         <img id="cover-img" src="score-cover.jpg" alt="">
         <video id="cover-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="score-cover.jpg" src="cover.mp4"></video>
+        <div id="sl-anim" aria-hidden="true"><div class="sl-anim-z"><img src="images/songs-cover.jpg" alt="" decoding="async"><canvas></canvas></div></div>
         <div class="cover-shade"></div>
       </div>
       <div class="np-card">
@@ -1722,7 +1733,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
             <h2 class="sv3-block-h">先試聽，喜歡再收藏</h2>
             <p class="sv3-bdm-sub"><span>購買後永久解鎖，隨時回到劇中的聲音。</span></p>
             <div class="sv3-bdm-grid">
-              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="score-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$299</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
+              <button type="button" class="sv3-bdm-it" data-buy="songs"><img src="images/songs-cover.jpg" alt="" loading="lazy"><b>歌曲原聲帶</b><em>NT$299</em><span>收錄 12 軌歌曲與伴奏版本</span><i>選這個</i></button>
               <button type="button" class="sv3-bdm-it" data-buy="score"><img src="score-cover.jpg" alt="" loading="lazy"><b>原創配樂集</b><em>NT$299</em><span>收錄 21 段劇情原創配樂</span><i>選這個</i></button>
             </div>
           </div>
@@ -1868,7 +1879,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     return { n: i + 1, title: r[0], subtitle: "劇情原創配樂 · Scene " + (i + 1 < 10 ? "0" : "") + (i + 1),
       free: r[1], audioPath: r[2], protectedPath: r[3] };
   });
-  SONGS.forEach(function (t) { t.category = "songs"; t.art = "score-cover.jpg"; });
+  SONGS.forEach(function (t) { t.category = "songs"; t.art = "images/songs-cover.jpg"; });
   SCORE.forEach(function (t) { t.category = "score"; t.art = "score-cover.jpg"; });
 
   window.SL = {
@@ -1876,7 +1887,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     songs: SONGS,
     score: SCORE,
     albums: {
-      songs: { title: "歌曲原聲帶", sub: "12 Songs", cover: "score-cover.jpg", label: "SECRET LOVER" },
+      songs: { title: "歌曲原聲帶", sub: "12 Songs", cover: "images/songs-cover.jpg", label: "SECRET LOVER" },
       score: { title: "配樂原聲帶", sub: "21 Scenes", cover: "score-cover.jpg", label: "ORIGINAL SCORE" }
     },
     artist: "秘密關係",
@@ -1886,11 +1897,11 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     popular: [["songs", 5], ["songs", 0], ["songs", 1], ["score", 0], ["score", 20], ["songs", 4]],
     dotLabels: ["拓", "晞"],
     products: {
-      complete: { key: "complete", name: "完整原聲典藏版", price: 499, badge: "最完整收藏", img: "score-cover.jpg",
+      complete: { key: "complete", name: "完整原聲典藏版", price: 499, badge: "最完整收藏", img: "images/complete.jpg",
         sub: "兩套分開購買原價 NT$598，典藏版現省 NT$99",
         feats: ["一次收藏完整 33 軌原聲", "12 軌歌曲＋21 段劇情配樂", "永久解鎖完整播放器"],
         btn: "立即收藏完整原聲｜NT$499" },
-      songs: { key: "songs", name: "歌曲原聲帶", price: 299, img: "score-cover.jpg",
+      songs: { key: "songs", name: "歌曲原聲帶", price: 299, img: "images/songs-cover.jpg",
         feats: ["收錄 12 軌歌曲與伴奏版本", "不限次數永久收聽", "可加入手機主畫面"],
         btn: "立即解鎖歌曲原聲帶｜NT$299" },
       score: { key: "score", name: "原創配樂集", price: 299, img: "score-cover.jpg",
@@ -3651,6 +3662,103 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     setTimeout(function () { btn.textContent = T.moodBtn; }, 1100);
   });
   render();
+})();
+</script>
+<script id="sl-anim">
+/* PLAY 背景動畫：播「歌曲原聲帶」時，封面換成夜晚房間插畫，用程式做出卡通感的動態
+ * （串燈閃、蠟燭晃、月亮發光、星星眨眼、偶爾流星、粉色光點往上飄、畫面慢慢推近）
+ * 配樂原聲帶照舊用主封面影片。系統設定「減少動態」時只留靜態光暈。 */
+(function () {
+  "use strict";
+  var E = window.__skyEngine, card = document.getElementById("cover-card"), box = document.getElementById("sl-anim");
+  if (!E || !card || !box) return;
+  var cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
+  var IMG = 1024, FOCUS_Y = 0.55;   /* 圖是正方形；直的畫面左右會裁掉，上下以 55% 為中心 */
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* 圖上的位置（0～1，以 1024×1024 原圖量的） */
+  var LIGHTS = [[.122,.037],[.122,.135],[.122,.238],[.122,.33],[.122,.435],[.122,.525],[.122,.605],
+                [.95,.035],[.95,.14],[.95,.23],[.95,.325],[.95,.43],[.95,.525]].map(function (p, i) { return { x: p[0], y: p[1], ph: i * 1.7, sp: .9 + (i % 4) * .35 }; });
+  var CANDLE = { x: .516, y: .705 }, MOON = { x: .727, y: .207 };
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  var STARS = []; for (var i = 0; i < 26; i++) STARS.push({ x: rnd(.2, .88), y: rnd(.03, .25), r: rnd(.004, .009), ph: rnd(0, 6.3), sp: rnd(.6, 1.6) });
+  var MOTES = []; for (i = 0; i < 22; i++) MOTES.push(newMote(true));
+  function newMote(any) { return { x: rnd(.05, .95), y: any ? rnd(.1, 1.05) : rnd(.95, 1.08), r: rnd(.005, .011), v: rnd(.014, .032), dr: rnd(-.01, .01), ph: rnd(0, 6.3) }; }
+  var shoot = null, nextShoot = 2.5;
+
+  var W = 0, H = 0, S = 0, OX = 0, OY = 0, dpr = 1;
+  function size() {
+    var r = box.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; if (!W || !H) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    S = Math.max(W, H); OX = (W - S) / 2; OY = (H - S) * FOCUS_Y;
+  }
+  function px(x) { return OX + x * S; } function py(y) { return OY + y * S; }
+  function glow(x, y, rad, rgb, a) {
+    if (a <= 0) return;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, "rgba(" + rgb + "," + a + ")"); g.addColorStop(.35, "rgba(" + rgb + "," + (a * .45) + ")"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
+  }
+  function sparkle(x, y, r, a) {   /* 卡通四角星 */
+    ctx.globalAlpha = a; ctx.fillStyle = "#fff2f8"; ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill(); ctx.globalAlpha = 1;
+  }
+
+  var last = 0, raf = 0;
+  function draw(ts) {
+    var t = ts / 1000, dt = last ? Math.min(.05, t - last) : 0; last = t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    var u = S / IMG;
+    MOON && glow(px(MOON.x), py(MOON.y), 70 * u, "255,214,236", .22 + .08 * Math.sin(t * .8));
+    LIGHTS.forEach(function (l) {
+      var a = .42 + .3 * Math.sin(t * l.sp * 2 + l.ph) + .12 * Math.sin(t * 7.3 + l.ph * 3);
+      glow(px(l.x), py(l.y), 34 * u, "255,196,150", Math.max(.08, a));
+    });
+    var fl = .55 + .18 * Math.sin(t * 9.1) + .12 * Math.sin(t * 15.7) + .08 * Math.sin(t * 3.3);
+    glow(px(CANDLE.x), py(CANDLE.y), 120 * u, "255,170,160", fl * .5);
+    glow(px(CANDLE.x), py(CANDLE.y - .012), 34 * u, "255,226,190", fl);
+    ctx.globalCompositeOperation = "source-over";
+    STARS.forEach(function (s) {
+      var a = Math.pow(Math.max(0, Math.sin(t * s.sp + s.ph)), 3);
+      if (a > .05) sparkle(px(s.x), py(s.y), s.r * S * (.6 + a * .6), a * .9);
+    });
+    if (!reduce) {
+      nextShoot -= dt;
+      if (!shoot && nextShoot <= 0) { shoot = { x: rnd(.25, .6), y: rnd(.03, .12), k: 0 }; }
+      if (shoot) {
+        shoot.k += dt / 1.1; var k = shoot.k, hx = px(shoot.x + k * .3), hy = py(shoot.y + k * .14), len = 90 * u;
+        var g = ctx.createLinearGradient(hx, hy, hx - len, hy - len * .47);
+        var fa = k < .2 ? k / .2 : 1 - (k - .2) / .8; g.addColorStop(0, "rgba(255,240,248," + fa + ")"); g.addColorStop(1, "rgba(255,180,215,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 2.2 * u + .6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - len, hy - len * .47); ctx.stroke();
+        if (k >= 1) { shoot = null; nextShoot = rnd(6, 11); }
+      }
+      MOTES.forEach(function (m, i) {
+        m.y -= m.v * dt; m.x += (m.dr + .006 * Math.sin(t + m.ph)) * dt;
+        if (m.y < -.05) MOTES[i] = newMote(false);
+        var a = .35 + .3 * Math.sin(t * 1.4 + m.ph); ctx.globalCompositeOperation = "lighter";
+        glow(px(m.x), py(m.y), m.r * S * 2.8, "247,184,210", a * .85); ctx.globalCompositeOperation = "source-over";
+      });
+    }
+    if (running() && !reduce) raf = requestAnimationFrame(draw); else raf = 0;
+  }
+
+  function isSongs() { var g = E.cur(), t = E.tracks && E.tracks[g]; return !!(t && t.album === "songs"); }
+  function running() {
+    var scr = document.getElementById("screen-player");
+    return card.classList.contains("sl-anim-on") && !document.hidden && !!(scr && scr.classList.contains("active"));
+  }
+  function update() {
+    card.classList.toggle("sl-anim-on", isSongs());
+    if (running()) { size(); if (!raf) { last = 0; raf = requestAnimationFrame(draw); } }
+  }
+  E.onChange(update);
+  document.addEventListener("sl:screen", function () { setTimeout(update, 30); });
+  document.addEventListener("visibilitychange", update);
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (running() && !raf) raf = requestAnimationFrame(draw); }).observe(box);
+  update();
 })();
 </script>
 <script id="sl-extras">
