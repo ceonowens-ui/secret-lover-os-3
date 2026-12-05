@@ -1632,6 +1632,18 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #sl-anim canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #sl-anim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%, transparent 58%, rgba(8,8,9,.7) 82%, #080809 100%); }
 
+/* FEED：整頁滿版漫畫動畫背景（anim.js 畫在 #slf-anim 的 canvas 上） */
+#slf-anim { position: absolute; inset: 0; z-index: 0; display: none; overflow: hidden; pointer-events: none; background: #120c1c; }
+#slf-anim.on { display: block; }
+#slf-anim img { display: none !important; }
+#slf-anim canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#slf-anim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8,8,9,.5) 0%, rgba(8,8,9,0) 16%, rgba(8,8,9,0) 42%, rgba(8,8,9,.35) 70%, rgba(8,8,9,.6) 100%); }
+#screen-mood.sl-feed.screen { background: transparent !important; }
+#screen-mood.sl-feed .slf-hero { height: min(50dvh, 440px); }
+#screen-mood.sl-feed .slf-hero-shade { background: linear-gradient(rgba(8,8,9,0) 55%, rgba(8,8,9,.55) 100%); }
+#screen-mood.sl-feed .slf-card { background: rgba(16,12,22,.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#screen-mood.sl-feed .slf-note { background: rgba(16,12,22,.74); border-color: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1675,9 +1687,9 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   </section>
 
   <!-- ========== FEED：心情牆 ========== -->
+  <div id="slf-anim" aria-hidden="true"><img src="images/play-walk.jpg" alt="" decoding="async"><canvas></canvas></div>
   <section id="screen-mood" class="screen screen-sub sl-feed">
     <div class="slf-hero">
-      <img class="slf-hero-img" src="score-cover.jpg" alt="" decoding="async">
       <div class="slf-hero-shade" aria-hidden="true"></div>
       <div class="slf-top">MOOD WALL</div>
       <div class="slf-mast">
@@ -3664,24 +3676,28 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 })();
 </script>
 <script id="sl-anim">
-/* PLAY 背景動畫（30 秒一輪）：播「歌曲原聲帶」時，背景換成漫畫插畫「兩個人走在校園小路、頭上是星空」。
+/* 漫畫背景動畫（30 秒一輪）：插畫「兩個人走在校園小路、頭上是星空」。
+ * PLAY：播「歌曲原聲帶」時當封面背景；FEED：整頁滿版背景，一直都有。
  * 圖本身不動，程式做出：鏡頭慢慢往前推（像跟著他們往前走）、路燈微微閃、月亮發光、星星眨眼、偶爾流星、粉色花瓣飄落。
  * 30 秒走到底後暗一下、從頭再走一次。配樂原聲帶照舊用主封面影片。系統設定「減少動態」時只畫一張靜態圖。 */
 (function () {
   "use strict";
-  var E = window.__skyEngine, card = document.getElementById("cover-card"), box = document.getElementById("sl-anim");
-  if (!E || !card || !box) return;
+  var E = window.__skyEngine;
+  if (!E) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* 一個「場景」＝一個 canvas；PLAY 背景和 FEED 滿版背景各一個 */
+  function Scene(box, isOn, isActive, setOn) {
   var img = box.querySelector("img"), cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
   var IW = 864, IH = 1536;          /* 原圖大小；下面的位置都是在原圖上量的像素 */
   var LOOP = 30, PUSH = 0.22, Z0 = 1.08, FADE = 1.2;
   var FOCUS = { x: 548, y: 1060 };  /* 鏡頭往這裡推：小路盡頭的校門 */
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var LAMPS = [[68, 612, 150], [250, 858, 86], [334, 972, 56], [760, 905, 80], [690, 968, 54], [572, 1000, 30]]
     .map(function (l, i) { return { x: l[0], y: l[1], r: l[2], ph: i * 1.9, sp: .8 + (i % 3) * .4 }; });
   var MOON = { x: 660, y: 155 };
   var BIG = [[565, 45], [433, 92], [495, 248], [410, 313], [722, 270], [540, 385], [598, 470], [790, 32], [752, 78], [388, 153], [540, 150]];
-  function rnd(a, b) { return a + Math.random() * (b - a); }
   function inSky(x, y) {            /* 樹中間露出來的天空 */
     if (y < 200) return x > 260 && x < 850;
     if (y < 450) return x > 300 && x < 700;
@@ -3768,22 +3784,34 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     if (running() && !reduce) raf = requestAnimationFrame(frame); else raf = 0;
   }
 
-  function isSongs() { var g = E.cur(), tr = E.tracks && E.tracks[g]; return !!(tr && tr.album === "songs"); }
-  function running() {
-    var scr = document.getElementById("screen-player");
-    return card.classList.contains("sl-anim-on") && !document.hidden && !!(scr && scr.classList.contains("active"));
-  }
+  function running() { return isOn() && isActive() && !document.hidden; }
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function update() {
-    card.classList.toggle("sl-anim-on", isSongs());
+    setOn(isOn());
     if (running()) { size(); kick(); }
   }
-  E.onChange(update);
-  document.addEventListener("sl:screen", function () { setTimeout(update, 30); });
-  document.addEventListener("visibilitychange", update);
   img.addEventListener("load", function () { size(); kick(); });
-  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (card.classList.contains("sl-anim-on")) kick(); }).observe(box);
-  update();
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (isOn()) kick(); }).observe(box);
+  return update;
+  }
+
+  function scr(id) { var el = document.getElementById(id); return !!(el && el.classList.contains("active")); }
+  var scenes = [];
+  var card = document.getElementById("cover-card"), playBox = document.getElementById("sl-anim");
+  if (card && playBox) scenes.push(Scene(playBox,
+    function () { var g = E.cur(), tr = E.tracks && E.tracks[g]; return !!(tr && tr.album === "songs"); },   /* PLAY：只有歌曲原聲帶 */
+    function () { return scr("screen-player"); },
+    function (on) { card.classList.toggle("sl-anim-on", on); }));
+  var feedBox = document.getElementById("slf-anim");
+  if (feedBox) scenes.push(Scene(feedBox,
+    function () { return scr("screen-mood"); },                                                              /* FEED：一直都有，滿版 */
+    function () { return scr("screen-mood"); },
+    function (on) { feedBox.classList.toggle("on", on); }));
+  function updateAll() { scenes.forEach(function (u) { u(); }); }
+  E.onChange(updateAll);
+  document.addEventListener("sl:screen", function () { setTimeout(updateAll, 30); });
+  document.addEventListener("visibilitychange", updateAll);
+  updateAll();
 })();
 </script>
 <script id="sl-extras">
