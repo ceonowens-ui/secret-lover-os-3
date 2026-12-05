@@ -1864,8 +1864,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     { n: 12, title: "Stay and Love Me (Inst.)",  subtitle: "instrumental", free: false, protectedPath: "songs/12.mp3" }
   ];
   var SCORE = [
-    ["The Secret Between Us", true, "songs/01.mp3", null],
-    ["True Feelings Can't Be Hidden", true, "songs/02.mp3", null],
+    ["The Secret Between Us", false, "songs/01.mp3", null],
+    ["True Feelings Can't Be Hidden", false, "songs/02.mp3", null],
     ["Pretending to Teach You Love", false, null, "os3/03.mp3"],
     ["After Crossing the Line", false, null, "os3/04.mp3"],
     ["Sometimes, I See You", false, null, "os3/05.mp3"],
@@ -1890,6 +1890,10 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       free: r[1], audioPath: r[2], protectedPath: r[3] };
   });
   SONGS.forEach(function (t) { t.category = "songs"; t.art = "images/songs-cover.jpg"; });
+  /* 歌曲原聲帶：沒解鎖的每一首都能試聽 30 秒（previews/NN.mp3，從副歌開始剪；start＝在原曲的第幾秒，歌詞對時間用）
+   * 配樂原聲帶沒有試聽，要解鎖才能聽。 */
+  var PV_START = {2: 61, 3: 58, 4: 25, 5: 91, 6: 44, 7: 55, 8: 61, 9: 58, 10: 25, 11: 91, 12: 44};
+  SONGS.forEach(function (t) { if (PV_START[t.n] != null) { t.preview = "previews/" + (t.n < 10 ? "0" : "") + t.n + ".mp3"; t.pvStart = PV_START[t.n]; } });
   SCORE.forEach(function (t) { t.category = "score"; t.art = "score-cover.jpg"; });
 
   window.SL = {
@@ -1951,6 +1955,9 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       emailHold: "Purchase email · your code will be sent here",
       pay: "Go to payment", policy: "Purchase info & refund policy",
       featured: "Featured", listeners: " listening together now", joined: "Someone just joined ♡",
+      previewStart: "30-second preview · unlock for the full song",
+      previewEnd: "Preview ended · unlock the Songs Album for the full song",
+      scoreLocked: "Unlock the Original Score to listen",
       repeatOn: "Repeat · On", repeatOff: "Repeat · Off"
     }
   };
@@ -1995,8 +2002,12 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   function hasCategory(cat) { var o = ownedTypes(); return !!(o.complete || o[cat]); }
   function credFor(cat) { var l = unlockList(); for (var i = 0; i < l.length; i++) { var ut = typeOfEntry(l[i]); if (ut === "complete" || ut === cat) return l[i]; } return l[0] || {}; }
   function isLocked(t) { if (!t || t.free) return false; return !hasCategory(t.category); }
+  /* 沒解鎖的歌曲原聲帶 → 播 30 秒試聽檔；配樂沒有試聽 */
+  function canPreview(t) { return isLocked(t) && !!t.preview; }
+  function canPlay(t) { return !!t && (!isLocked(t) || canPreview(t)); }
   function srcFor(t) {
     if (t.free) return t.audioPath;
+    if (!t.protectedPath && t.audioPath) return t.audioPath;   /* 配樂第 1、2 段：檔案在網站上，解鎖後直接播 */
     var u = credFor(t.category);
     return W + "/track?file=" + encodeURIComponent(t.protectedPath || "") + "&email=" + encodeURIComponent(u.email || "") + "&code=" + encodeURIComponent(u.code || "");
   }
@@ -2016,7 +2027,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   audio.preload = "none";
   audio.setAttribute("playsinline", ""); audio.setAttribute("webkit-playsinline", "");
   window.__slAudio = audio;
-  var state = { cur: 0, loaded: -1 }, subs = [], timeFns = [], fireQ = false, seeking = false, saveT = 0;
+  var state = { cur: 0, loaded: -1, pv: false }, subs = [], timeFns = [], fireQ = false, seeking = false, saveT = 0;
   function fire() { if (fireQ) return; fireQ = true; setTimeout(function () { fireQ = false; subs.slice().forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }, 0); }
 
   (function restore() {
@@ -2030,36 +2041,39 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 
   function play(g) {
     var t = ALL[g]; if (!t) return;
-    if (isLocked(t)) { toast(T.needUnlock); go("merch"); return; }
+    if (!canPlay(t)) { toast(t.album === "score" ? T.scoreLocked : T.needUnlock); go("merch"); return; }
+    var pv = canPreview(t);
     state.cur = g;
-    if (state.loaded !== g || !audio.src) { state.loaded = g; audio.src = srcFor(t); }
+    if (state.loaded !== g || state.pv !== pv || !audio.src) { state.loaded = g; state.pv = pv; audio.src = pv ? t.preview : srcFor(t); if (pv) toast(T.previewStart); }
     else if (audio.ended) { try { audio.currentTime = 0; } catch (e) {} }
     audio.play().catch(function () { fire(); });   /* 同一個點擊 tick 內呼叫（iOS 必要） */
     paint(); media(); fire(); save();
   }
   function pause() { audio.pause(); fire(); }
   function isPlaying() { return !!audio.src && !audio.paused && !audio.ended; }
-  function toggle() { if (state.loaded !== state.cur || !audio.src) { play(state.cur); return; } if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
+  function toggle() { if (state.loaded !== state.cur || !audio.src || state.pv !== canPreview(ALL[state.cur])) { play(state.cur); return; } if (audio.paused) audio.play().catch(function () {}); else audio.pause(); }
   function next() {
     var i = state.cur;
-    do { i = (i + 1) % ALL.length; } while (isLocked(ALL[i]) && i !== state.cur);
-    if (isLocked(ALL[i])) { toast(T.restLocked); return; }
+    do { i = (i + 1) % ALL.length; } while (!canPlay(ALL[i]) && i !== state.cur);
+    if (!canPlay(ALL[i])) { toast(T.restLocked); return; }
     play(i);
   }
   function prev() {
     if (audio.currentTime > 3) { audio.currentTime = 0; return; }
     var i = state.cur;
-    do { i = (i - 1 + ALL.length) % ALL.length; } while (isLocked(ALL[i]) && i !== state.cur);
-    if (isLocked(ALL[i])) return;
+    do { i = (i - 1 + ALL.length) % ALL.length; } while (!canPlay(ALL[i]) && i !== state.cur);
+    if (!canPlay(ALL[i])) return;
     play(i);
   }
   function save() { lsSet(LSPOS, { cur: state.cur, time: audio.currentTime || 0 }); }
-  function time() { var d = audio.duration; return { t: audio.currentTime || 0, d: isFinite(d) ? d : 0, song: audio.currentTime || 0, preview: false }; }
+  function pvOff() { return state.pv && ALL[state.loaded] ? (ALL[state.loaded].pvStart || 0) : 0; }
+  function time() { var d = audio.duration, c = audio.currentTime || 0; return { t: c, d: isFinite(d) ? d : 0, song: c + pvOff(), preview: !!state.pv }; }
   function seek(s) { var d = audio.duration; if (!audio.src || !isFinite(d)) return; try { audio.currentTime = Math.max(0, Math.min(s, d - 0.2)); } catch (e) {} progress(); fire(); }
-  function seekSong(s) { var d = audio.duration; if (!audio.src || !isFinite(d) || s < 0 || s > d) return; try { audio.currentTime = s; } catch (e) {} if (audio.paused) audio.play().catch(function () {}); fire(); }
+  function seekSong(s) { s -= pvOff(); var d = audio.duration; if (!audio.src || !isFinite(d) || s < 0 || s > d) return; try { audio.currentTime = s; } catch (e) {} if (audio.paused) audio.play().catch(function () {}); fire(); }
 
   ["play", "playing", "pause", "emptied", "loadstart"].forEach(function (ev) { audio.addEventListener(ev, function () { paint(); fire(); }); });
   audio.addEventListener("ended", function () {
+    if (state.pv) { toast(T.previewEnd, 4200); fire(); return; }   /* 試聽完：停下來，提示解鎖 */
     var lb = $("btn-loop");
     if (lb && lb.classList.contains("on")) { try { audio.currentTime = 0; } catch (e) {} audio.play().catch(function () {}); return; }
     next();
@@ -2218,8 +2232,9 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     loaded: function () { return state.loaded; },
     isPlaying: function () { return isPlaying() && state.loaded === state.cur; },
     isLocked: function (g) { return isLocked(ALL[g]); },
-    isPreview: function () { return false; },
-    playable: function (g) { return !!ALL[g] && !isLocked(ALL[g]); },
+    isPreview: function () { return !!state.pv && state.loaded === state.cur; },
+    canPreview: function (g) { return canPreview(ALL[g]); },
+    playable: function (g) { return canPlay(ALL[g]); },
     play: play, pause: pause, toggle: toggle,
     onChange: function (fn) { if (typeof fn === "function") subs.push(fn); },
     time: time, seek: seek, seekSong: seekSong, next: next, prev: prev,
@@ -2257,7 +2272,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       cur: function () { return inAlb() ? e.cur() - off : -1; },
       isPlaying: function () { return inAlb() && e.isPlaying(); },
       isLocked: function (i) { return e.isLocked(off + i); },
-      isPreview: function () { return false; },
+      isPreview: function () { return e.isPreview(); },
+      canPreview: function (i) { return e.canPreview(off + i); },
       playable: function (i) { return e.playable(off + i); },
       play: function (i) { e.play(off + i); },
       pause: function () { e.pause(); },
@@ -2279,7 +2295,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     return {
       album: id, i: i, n: t.n, title: t.title,
       albumTitle: cfg.albumTitle, art: t.art || cfg.coverImage,
-      locked: !!e && e.isLocked(i), preview: false,
+      locked: !!e && e.isLocked(i), preview: !!e && e.canPreview(i),
       current: current, playing: current && e.isPlaying()
     };
   }
