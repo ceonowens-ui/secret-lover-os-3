@@ -1658,6 +1658,21 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 @keyframes slNavPop { 0% { transform: scale(.78) rotate(-8deg); } 60% { transform: scale(1.14) rotate(3deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .navbtn.active .sl-navimg { animation: none; } }
 
+/* ===== PLAY 封面滿版（2026-12-05）：圖片／動畫蓋滿整個畫面、延伸到播放鍵和分頁島後面 ===== */
+#screen-player.cp-ready { --cv-bottom: 0%; --cv-fade: 100%; }
+#screen-player.cp-ready .cover-card, #screen-player.cp-ready:not(.cp-immersive) .cover-card {
+  top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; height: auto !important;
+  -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 !important; }
+/* 底部只壓暗一點，讓歌名、進度、播放鍵看得清楚，圖還透得出來 */
+#screen-player.cp-ready .cover-card::before { height: 55% !important;
+  background: linear-gradient(transparent 0%, rgba(8, 6, 12, .28) 35%, rgba(8, 6, 12, .55) 70%, rgba(8, 6, 12, .62) 100%) !important; }
+#screen-player.cp-ready .cover-shade { background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%) !important; }
+#sl-anim::after { background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%) !important; }
+#screen-player.cp-ready .np-card, #screen-player.cp-ready #cp-transport { text-shadow: 0 1px 12px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.5); }
+/* 配樂（照片／影片封面）比插畫亮：下半部壓暗多一點，按鈕和字才看得清楚 */
+#screen-player.cp-ready .cover-card:not(.sl-anim-on)::before { height: 62% !important; z-index: 2 !important;
+  background: linear-gradient(transparent 0%, rgba(8, 6, 12, .5) 30%, rgba(8, 6, 12, .78) 65%, rgba(8, 6, 12, .86) 100%) !important; }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -3739,7 +3754,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   /* 一個「場景」＝一個 canvas；PLAY 背景和 FEED 滿版背景各一個 */
-  function Scene(box, isOn, isActive, setOn) {
+  function Scene(box, isOn, isActive, setOn, fit) {
   var img = box.querySelector("img"), cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
   var IW = 864, IH = 1536;          /* 原圖大小；下面的位置都是在原圖上量的像素 */
   var LOOP = 30, PUSH = 0.22, Z0 = 1.08, FADE = 1.2;
@@ -3769,6 +3784,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     S0 = Math.max(W / IW, H / IH) * Z0;
     OX0 = Math.min(0, Math.max(W - IW * S0, W / 2 - 0.55 * IW * S0));   /* 兩個人大約在畫面中間 */
     OY0 = H - IH * S0;                                                    /* 圖的底對齊畫面底 */
+    if (fit) { var f = fit(W, H, S0, IW, IH); if (f) { S0 = f.s; OX0 = f.ox; OY0 = f.oy; } }
   }
   function glow(x, y, rad, rgb, a) {
     if (a <= 0) return;
@@ -3852,7 +3868,16 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   if (card && playBox) scenes.push(Scene(playBox,
     function () { var g = E.cur(), tr = E.tracks && E.tracks[g]; return !!(tr && tr.album === "songs"); },   /* PLAY：只有歌曲原聲帶 */
     function () { return scr("screen-player"); },
-    function (on) { card.classList.toggle("sl-anim-on", on); }));
+    function (on) { card.classList.toggle("sl-anim-on", on); },
+    /* PLAY 滿版：兩個人的腳停在進度條上方、站在畫面偏右（左邊留給歌名），圖的底仍蓋滿到最下面 */
+    function (W, H, cover, IW, IH) {
+      var tr = document.getElementById("cp-transport"); if (!tr) return null;
+      var top = tr.getBoundingClientRect().top - playBox.getBoundingClientRect().top;
+      if (!(top > H * .4)) return null;
+      var FEET = 1236, MID = 465, s = Math.min(cover * 1.8, Math.max(cover, (H - (top - 6)) / (IH - FEET)));
+      var ox = Math.min(0, Math.max(W - IW * s, W * .66 - MID * s));
+      return { s: s, ox: ox, oy: H - IH * s };
+    }));
   var feedBox = document.getElementById("slf-anim");
   if (feedBox) scenes.push(Scene(feedBox,
     function () { return scr("screen-mood"); },                                                              /* FEED：一直都有，滿版 */
