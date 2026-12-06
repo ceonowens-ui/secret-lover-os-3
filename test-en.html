@@ -1699,6 +1699,38 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #screen-player #cp-open-lyrics svg, #screen-player #cp-open-queue svg { width: 25px !important; height: 25px !important; }
 #screen-player #cp-open-lyrics, #screen-player #cp-open-queue { min-width: 48px; opacity: .92; }
 
+/* ===== PLAY 封面滿版（2026-12-06 重新加回）：圖片／動畫蓋滿整個畫面，延伸到播放鍵和分頁島後面 ===== */
+#screen-player.cp-ready { --cv-bottom: 0%; --cv-fade: 100%; }
+#screen-player.cp-ready .cover-card, #screen-player.cp-ready:not(.cp-immersive) .cover-card {
+  top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; height: auto !important;
+  -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 !important; }
+#screen-player.cp-ready .cover-card::before { height: 55% !important;
+  background: linear-gradient(transparent 0%, rgba(8, 6, 12, .28) 35%, rgba(8, 6, 12, .55) 70%, rgba(8, 6, 12, .62) 100%) !important; }
+#screen-player.cp-ready .cover-shade { background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%) !important; }
+#sl-anim::after { background: linear-gradient(rgba(0,0,0,.5) 0%, rgba(0,0,0,.2) 8%, transparent 20%) !important; }
+/* 配樂（照片／影片封面）比插畫亮：下半部壓暗多一點，字和按鈕才看得清楚 */
+#screen-player.cp-ready .cover-card:not(.sl-anim-on)::before { height: 62% !important; z-index: 2 !important;
+  background: linear-gradient(transparent 0%, rgba(8, 6, 12, .5) 30%, rgba(8, 6, 12, .78) 65%, rgba(8, 6, 12, .86) 100%) !important; }
+/* 字直接壓在圖上，加深一點陰影才讀得清楚（歌名、歌詞句、時間都留著） */
+#screen-player.cp-ready .np-card, #screen-player.cp-ready #cp-transport {
+  text-shadow: 0 1px 12px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.55); }
+
+/* ===== 時間軸重做成漫畫感（2026-12-06）=====
+ * 外面那個玻璃長框拿掉；線改成手繪的波浪墨線，走過的部分是粉色，播放點是一顆四角星。 */
+#screen-player #cp-transport::before { display: none !important; }
+#screen-player.cp-ready #prog { height: 16px !important; background: none !important; border-radius: 0 !important; }
+#screen-player.cp-ready #prog::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'%3E%3Cpath d='M0 8 Q5.5 3 11 8 T22 8' fill='none' stroke='%23f3ecff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center; opacity: .55;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
+#screen-player.cp-ready #prog-fill { height: 100% !important; border-radius: 0 !important; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'%3E%3Cpath d='M0 8 Q5.5 3 11 8 T22 8' fill='none' stroke='%23f49ec4' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center !important;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .6)); }
+#screen-player.cp-ready #prog-dot { width: 24px !important; height: 24px !important; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1Q12 12 23 12Q12 12 12 23Q12 12 1 12Q12 12 12 1Z' fill='%23fff1cc' stroke='%23b9743c' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important; border-radius: 0 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)) drop-shadow(0 0 7px rgba(255, 214, 120, .95)); }
+#screen-player.cp-ready #prog-dot:empty { width: 24px !important; height: 24px !important; }
+#screen-player .np-times { font-variant-numeric: tabular-nums; }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -3781,7 +3813,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   /* 一個「場景」＝一個 canvas；PLAY 背景和 FEED 滿版背景各一個 */
-  function Scene(box, isOn, isActive, setOn) {
+  function Scene(box, isOn, isActive, setOn, fit) {
   var img = box.querySelector("img"), cv = box.querySelector("canvas"), ctx = cv.getContext("2d");
   var IW = 864, IH = 1536;          /* 原圖大小；下面的位置都是在原圖上量的像素 */
   var LOOP = 30, PUSH = 0.22, Z0 = 1.08, FADE = 1.2;
@@ -3811,6 +3843,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     S0 = Math.max(W / IW, H / IH) * Z0;
     OX0 = Math.min(0, Math.max(W - IW * S0, W / 2 - 0.55 * IW * S0));   /* 兩個人大約在畫面中間 */
     OY0 = H - IH * S0;                                                    /* 圖的底對齊畫面底 */
+    if (fit) { var f = fit(W, H, S0, IW, IH); if (f) { S0 = f.s; OX0 = f.ox; OY0 = f.oy; } }
   }
   function glow(x, y, rad, rgb, a) {
     if (a <= 0) return;
@@ -3894,7 +3927,16 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   if (card && playBox) scenes.push(Scene(playBox,
     function () { var g = E.cur(), tr = E.tracks && E.tracks[g]; return !!(tr && tr.album === "songs"); },   /* PLAY：只有歌曲原聲帶 */
     function () { return scr("screen-player"); },
-    function (on) { card.classList.toggle("sl-anim-on", on); }));
+    function (on) { card.classList.toggle("sl-anim-on", on); },
+    /* 滿版：兩個人的腳停在進度條上方、站在畫面偏右（左邊留給歌名），圖的底仍蓋滿到最下面 */
+    function (W, H, cover, IW, IH) {
+      var tr = document.getElementById("cp-transport"); if (!tr) return null;
+      var top = tr.getBoundingClientRect().top - playBox.getBoundingClientRect().top;
+      if (!(top > H * .4)) return null;
+      var FEET = 1236, MID = 465, s = Math.min(cover * 1.8, Math.max(cover, (H - (top - 6)) / (IH - FEET)));
+      var ox = Math.min(0, Math.max(W - IW * s, W * .66 - MID * s));
+      return { s: s, ox: ox, oy: H - IH * s };
+    }));
   var feedBox = document.getElementById("slf-anim");
   if (feedBox) scenes.push(Scene(feedBox,
     function () { return scr("screen-mood"); },                                                              /* FEED：一直都有，滿版 */
