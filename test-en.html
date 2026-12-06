@@ -1673,6 +1673,52 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #screen-player.cp-ready .cover-card:not(.sl-anim-on)::before { height: 62% !important; z-index: 2 !important;
   background: linear-gradient(transparent 0%, rgba(8, 6, 12, .5) 30%, rgba(8, 6, 12, .78) 65%, rgba(8, 6, 12, .86) 100%) !important; }
 
+/* ===== 分頁島：照參考圖「水彩繪本」整個做一樣（2026-12-06）=====
+ * 深藍水彩底（從參考圖切出來，images/nav-bg.jpg）＋細亮邊；字是參考圖裡的手寫字（images/lbl-*.png 當遮罩上色）；
+ * 選中的那格：圖示後面金色光、金色字、底下一條金色短線；每個圖示旁邊有小星星。 */
+#nav-wrap #nav { background: #26285a url(images/nav-bg.jpg) center / cover no-repeat !important;
+  border: 1.5px solid rgba(204, 194, 244, .6) !important; border-radius: 999px !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 0 18px rgba(10,10,40,.45), 0 8px 24px rgba(0,0,0,.45), 0 0 16px rgba(176,164,236,.22) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+#nav-wrap #nav-ind { display: none !important; }
+#nav-wrap #nav .navbtn .navlbl { color: transparent !important; font-size: 0 !important; width: 46px; height: 14px; margin-top: 3px;
+  background: #d9d2f6; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; transition: background .3s; }
+#nav-wrap #nav .navbtn[data-screen="player"] .navlbl { -webkit-mask-image: url(images/lbl-play.png); mask-image: url(images/lbl-play.png); }
+#nav-wrap #nav .navbtn[data-screen="mood"] .navlbl { -webkit-mask-image: url(images/lbl-feed.png); mask-image: url(images/lbl-feed.png); }
+#nav-wrap #nav .navbtn[data-screen="merch"] .navlbl { -webkit-mask-image: url(images/lbl-shop.png); mask-image: url(images/lbl-shop.png); }
+#nav-wrap #nav .navbtn[data-screen="purchase"] .navlbl { -webkit-mask-image: url(images/lbl-own.png); mask-image: url(images/lbl-own.png); width: 40px; }
+#nav-wrap #nav .navbtn.active .navlbl { background: #f7cf72; opacity: 1 !important; }
+#nav-wrap #nav .navbtn .navlbl { opacity: 1 !important; }
+.navbtn .sl-navimg { opacity: 1 !important; filter: none !important; }
+.navbtn.active .sl-navimg { filter: drop-shadow(0 0 5px rgba(255, 214, 120, .75)) !important; }
+#nav-wrap #nav .navbtn .navico { position: relative; }
+/* 金色光（選中） */
+#nav-wrap #nav .navbtn .navico::before { content: ""; position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, .55) 0%, rgba(255, 196, 90, .22) 38%, rgba(255, 196, 90, 0) 70%); opacity: 0; transition: opacity .35s; pointer-events: none; }
+#nav-wrap #nav .navbtn.active .navico::before { opacity: 1; }
+/* 小星星 */
+#nav-wrap #nav .navbtn .navico::after { content: ""; position: absolute; left: -12px; right: -12px; top: -6px; bottom: -4px; pointer-events: none; opacity: .85;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 44'%3E%3Cg fill='%23e9dcff'%3E%3Cpath d='M5 8 Q5 11 8 11 Q5 11 5 14 Q5 11 2 11 Q5 11 5 8Z'/%3E%3Cpath d='M50 5 Q50 7.5 52.5 7.5 Q50 7.5 50 10 Q50 7.5 47.5 7.5 Q50 7.5 50 5Z'/%3E%3Cpath d='M49 30 Q49 32 51 32 Q49 32 49 34 Q49 32 47 32 Q49 32 49 30Z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+#nav-wrap #nav .navbtn.active .navico::after { opacity: 1; filter: sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15); }
+/* 底下金色短線 */
+#nav-wrap #nav .navbtn::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 28px; height: 4px; margin-left: -14px; border-radius: 4px;
+  background: #f7cf72; box-shadow: 0 0 8px rgba(255, 207, 110, .8); opacity: 0; transform: scaleX(.3); transition: opacity .3s, transform .35s cubic-bezier(.34,1.56,.64,1); }
+#nav-wrap #nav .navbtn.active::after { opacity: 1; transform: none; }
+#nav-wrap #nav { opacity: 1 !important; }
+#nav-wrap #nav .navbtn::after { bottom: 3px; height: 3.5px; }
+#nav-wrap #nav .navbtn { padding-bottom: 8px !important; }
+
+/* ===== PLAY 乾淨模式：只留上一首／播放／下一首（extras.js 加 body.sl-clean）===== */
+#screen-player .np-card, #screen-player #prog, #screen-player .np-times, #screen-player #cp-open-lyrics, #screen-player #cp-open-queue, #nav-wrap {
+  transition: opacity .6s ease, visibility 0s linear 0s; }
+body.sl-clean #screen-player .np-card, body.sl-clean #screen-player #prog, body.sl-clean #screen-player .np-times,
+body.sl-clean #screen-player #cp-open-lyrics, body.sl-clean #screen-player #cp-open-queue, body.sl-clean #nav-wrap {
+  opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity .8s ease, visibility 0s linear .8s; }
+body.sl-clean #screen-player .cover-card::before { opacity: .35; transition: opacity .8s ease; }
+@media (prefers-reduced-motion: reduce) { body.sl-clean #screen-player .np-card, body.sl-clean #nav-wrap { transition: none; } }
+#screen-player #cp-transport::before { transition: opacity .6s ease; }
+body.sl-clean #screen-player #cp-transport::before { opacity: 0 !important; transition: opacity .8s ease; }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -3927,6 +3973,23 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   }
   setTimeout(beat, 1500); setInterval(beat, 25000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) beat(); });
+})();
+
+/* ===== PLAY 乾淨模式（2026-12-06）：播放中 2 秒沒碰畫面 → 歌名、進度條、時間、留言、歌詞、歌單、分頁島都淡出，
+ * 只留「上一首／播放／下一首」和動畫。碰一下畫面就全部回來，2 秒後再淡出。暫停時不隱藏。 */
+(function () {
+  "use strict";
+  var E = window.__skyEngine; if (!E) return;
+  var DELAY = 2000, timer = 0, body = document.body;
+  function onPlay() { var s = document.getElementById("screen-player"); return !!(s && s.classList.contains("active")); }
+  function canHide() { return onPlay() && E.isPlaying && E.isPlaying() && !document.querySelector(".tk-layer.open, .cp-sheet.open, [data-sheet-open]"); }
+  function show() { body.classList.remove("sl-clean"); }
+  function arm() { clearTimeout(timer); timer = setTimeout(function () { if (canHide()) body.classList.add("sl-clean"); }, DELAY); }
+  function poke() { show(); arm(); }
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, poke, { passive: true, capture: true }); });
+  E.onChange(function () { if (!(E.isPlaying && E.isPlaying())) { clearTimeout(timer); show(); } else if (!body.classList.contains("sl-clean")) arm(); });
+  document.addEventListener("sl:screen", function () { show(); arm(); });
+  arm();
 })();
 </script>
 </body>
