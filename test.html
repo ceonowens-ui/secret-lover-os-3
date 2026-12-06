@@ -1708,16 +1708,28 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #nav-wrap #nav .navbtn::after { bottom: 3px; height: 3.5px; }
 #nav-wrap #nav .navbtn { padding-bottom: 8px !important; }
 
-/* ===== PLAY 乾淨模式：只留上一首／播放／下一首（extras.js 加 body.sl-clean）===== */
-#screen-player .np-card, #screen-player #prog, #screen-player .np-times, #screen-player #cp-open-lyrics, #screen-player #cp-open-queue, #nav-wrap {
-  transition: opacity .6s ease, visibility 0s linear 0s; }
+/* ===== PLAY 播放框（2026-12-06，照 Dribbble 參考：歌名、進度條、按鍵收在同一個圓角框裡）=====
+ * 框由 extras.js 量好位置，寫進 --f-* ；播放中 2 秒沒碰畫面 → 框縮成只有上一首／播放／下一首的小框，其他淡出。 */
+#sl-frame { position: absolute; z-index: 2; pointer-events: none;
+  top: var(--f-top, 60%); left: var(--f-left, 12px); right: var(--f-right, 12px); bottom: var(--f-bottom, 12px);
+  border-radius: var(--f-r, 30px);
+  background: rgba(22, 18, 38, .42); border: 1px solid rgba(233, 220, 255, .20);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 10px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.10);
+  transition: top .62s cubic-bezier(.4,.9,.3,1), left .62s cubic-bezier(.4,.9,.3,1), right .62s cubic-bezier(.4,.9,.3,1),
+              bottom .62s cubic-bezier(.4,.9,.3,1), border-radius .62s ease, background .5s ease; }
+#screen-player #cp-transport::before { display: none !important; }   /* 原本那條玻璃長條，改用整個框 */
+
+/* 乾淨模式：框縮小成小框，裡面只剩三個鍵 */
+body.sl-clean #sl-frame { top: var(--fc-top); left: var(--fc-left); right: var(--fc-right); bottom: var(--fc-bottom);
+  border-radius: var(--fc-r, 999px); background: rgba(22, 18, 38, .34); }
+#screen-player .np-card, #screen-player #prog, #screen-player .np-times,
+#screen-player #cp-open-lyrics, #screen-player #cp-open-queue, #nav-wrap { transition: opacity .45s ease, visibility 0s linear 0s; }
 body.sl-clean #screen-player .np-card, body.sl-clean #screen-player #prog, body.sl-clean #screen-player .np-times,
 body.sl-clean #screen-player #cp-open-lyrics, body.sl-clean #screen-player #cp-open-queue, body.sl-clean #nav-wrap {
-  opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity .8s ease, visibility 0s linear .8s; }
-body.sl-clean #screen-player .cover-card::before { opacity: .35; transition: opacity .8s ease; }
-@media (prefers-reduced-motion: reduce) { body.sl-clean #screen-player .np-card, body.sl-clean #nav-wrap { transition: none; } }
-#screen-player #cp-transport::before { transition: opacity .6s ease; }
-body.sl-clean #screen-player #cp-transport::before { opacity: 0 !important; transition: opacity .8s ease; }
+  opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity .4s ease, visibility 0s linear .4s; }
+body.sl-clean #screen-player .cover-card::before { opacity: .4; transition: opacity .8s ease; }
+@media (prefers-reduced-motion: reduce) { #sl-frame, body.sl-clean #screen-player .np-card, body.sl-clean #nav-wrap { transition: none !important; } }
 
 </style>
 </head>
@@ -3974,21 +3986,66 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) beat(); });
 })();
 
-/* ===== PLAY 乾淨模式（2026-12-06）：播放中 2 秒沒碰畫面 → 歌名、進度條、時間、留言、歌詞、歌單、分頁島都淡出，
- * 只留「上一首／播放／下一首」和動畫。碰一下畫面就全部回來，2 秒後再淡出。暫停時不隱藏。 */
+/* ===== PLAY 播放框＋乾淨模式（2026-12-06）=====
+ * 照 Dribbble 參考，把歌名、進度條、時間、按鍵收進同一個圓角框（#sl-frame，位置用量的，中英文、長歌名、各種手機都準）。
+ * 播放中 2 秒沒碰畫面 → 框縮成只有「上一首／播放／下一首」的小框，其他淡出；碰一下全部回來。暫停時不縮。 */
 (function () {
   "use strict";
   var E = window.__skyEngine; if (!E) return;
-  var DELAY = 2000, timer = 0, body = document.body;
-  function onPlay() { var s = document.getElementById("screen-player"); return !!(s && s.classList.contains("active")); }
-  function canHide() { return onPlay() && E.isPlaying && E.isPlaying() && !document.querySelector(".tk-layer.open, .cp-sheet.open, [data-sheet-open]"); }
+  var DELAY = 2000, PAD = 14, timer = 0, body = document.body, frame = null, raf = 0;
+  function $(id) { return document.getElementById(id); }
+  function onPlay() { var s = $("screen-player"); return !!(s && s.classList.contains("active")); }
+  function playing() { return !!(E.isPlaying && E.isPlaying()); }
+  function sheetOpen() { return !!document.querySelector(".tk-layer.open, .cp-sheet.open, [data-sheet-open]"); }
+
+  function ensure() {
+    if (frame && frame.isConnected) return frame;
+    var fold = document.querySelector("#screen-player .player-fold"); if (!fold) return null;
+    frame = document.createElement("div"); frame.id = "sl-frame"; frame.setAttribute("aria-hidden", "true");
+    var tr = $("cp-transport");
+    fold.insertBefore(frame, tr && tr.parentNode === fold ? tr : null);
+    return frame;
+  }
+  /* 量出兩個位置：整個框（歌名～按鍵）和縮小後的小框（只有三個鍵） */
+  function measure() {
+    var f = ensure(); if (!f) return;
+    var fold = f.parentNode, tr = $("cp-transport"), card = document.querySelector("#screen-player .np-card"),
+        prev = $("btn-prev"), next = $("btn-next"), play = $("btn-play");
+    if (!tr || !play) return;
+    var F = fold.getBoundingClientRect(), T = tr.getBoundingClientRect();
+    if (!F.height || !T.height) return;
+    var topEl = card && card.getBoundingClientRect().height ? card.getBoundingClientRect() : T;
+    var st = f.style;
+    st.setProperty("--f-top", Math.round(topEl.top - F.top - PAD) + "px");
+    var isl = $("nav"), IS = isl && isl.getBoundingClientRect();   /* 左右對齊下面的分頁島，看起來是一組 */
+    var fl = IS && IS.width ? IS.left : Math.min(topEl.left, T.left) - PAD;
+    var fr = IS && IS.width ? IS.right : Math.max(topEl.right, T.right) + PAD;
+    st.setProperty("--f-left", Math.round(Math.max(fl, 6) - F.left) + "px");
+    st.setProperty("--f-right", Math.round(F.right - Math.min(fr, F.right - 6)) + "px");
+    st.setProperty("--f-bottom", Math.round(F.bottom - T.bottom - PAD) + "px");
+    st.setProperty("--f-r", "30px");
+    var P = play.getBoundingClientRect(),
+        l = (prev ? prev.getBoundingClientRect().left : P.left) - 18,
+        r = (next ? next.getBoundingClientRect().right : P.right) + 18,
+        t = P.top - 12, b = P.bottom + 12;
+    st.setProperty("--fc-top", Math.round(t - F.top) + "px");
+    st.setProperty("--fc-left", Math.round(l - F.left) + "px");
+    st.setProperty("--fc-right", Math.round(F.right - r) + "px");
+    st.setProperty("--fc-bottom", Math.round(F.bottom - b) + "px");
+    st.setProperty("--fc-r", Math.round((b - t) / 2) + "px");
+  }
+  function remeasure() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; if (onPlay()) measure(); }); }
+
   function show() { body.classList.remove("sl-clean"); }
-  function arm() { clearTimeout(timer); timer = setTimeout(function () { if (canHide()) body.classList.add("sl-clean"); }, DELAY); }
+  function arm() { clearTimeout(timer); timer = setTimeout(function () { if (onPlay() && playing() && !sheetOpen()) body.classList.add("sl-clean"); }, DELAY); }
   function poke() { show(); arm(); }
   ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) { document.addEventListener(ev, poke, { passive: true, capture: true }); });
-  E.onChange(function () { if (!(E.isPlaying && E.isPlaying())) { clearTimeout(timer); show(); } else if (!body.classList.contains("sl-clean")) arm(); });
-  document.addEventListener("sl:screen", function () { show(); arm(); });
-  arm();
+  E.onChange(function () { remeasure(); if (!playing()) { clearTimeout(timer); show(); } else if (!body.classList.contains("sl-clean")) arm(); });
+  document.addEventListener("sl:screen", function () { show(); arm(); setTimeout(remeasure, 60); });
+  window.addEventListener("resize", remeasure);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(remeasure); var t0 = $("cp-transport"); if (t0) ro.observe(t0); }
+  setTimeout(function () { measure(); arm(); }, 400);
+  setTimeout(measure, 1400);
 })();
 </script>
 </body>
