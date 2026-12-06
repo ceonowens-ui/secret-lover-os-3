@@ -4067,17 +4067,56 @@ window.ECPAY_PAYSHEET_CONFIG = {
 /* 付款成功後：收掉結帳頁，跳到 OWN，告訴使用者兌換碼寄去哪裡。 */
 (function () {
   var EN = document.documentElement.lang === "en";
-  window.slPaysheetPaid = function (info) {
-    try { if (window.slCloseCheckout) window.slCloseCheckout(); } catch (e) {}
-    if (window.skyGo) window.skyGo("purchase");
-    var who = (info && info.email) || "";
-    var msg = EN
-      ? "Payment complete. Your code is on its way to " + who + "."
-      : "付款完成，兌換碼已經寄到 " + who + "。";
-    /* 用面板自己的 iOS 通知樣式橫幅，比原本的小字提示看得清楚 */
+  var API = String((window.ECPAY_PAYSHEET_CONFIG || {}).apiBase || "").replace(/\/+$/, "");
+
+  /* 用面板自己的 iOS 通知樣式橫幅，比原本的小字提示看得清楚 */
+  function say(msg) {
     if (window.EcpayPaysheet && window.EcpayPaysheet.banner) window.EcpayPaysheet.banner(msg);
     else if (window.skyBanner) window.skyBanner(msg);
     else if (window.__skyEngine && window.__skyEngine.toast) window.__skyEngine.toast(msg);
+  }
+
+  /* 付完直接能聽：拿訂單編號跟後台換兌換碼，App 自己存起來，使用者一個字都不用打。
+   * 綠界的付款通知偶爾比畫面慢一兩秒，所以後台回「還在等」時再問幾次。
+   * 換不到（後台還沒接、網路斷了）就退回原本的做法：請他去收信。 */
+  function claim(info, tries) {
+    if (!API || !info || !info.no) return Promise.resolve(null);
+    return fetch(API + "/ecpg/claim", {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ no: info.no, email: info.email || "" })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.code) return d;
+        if (d && d.pending && tries > 0) {
+          return new Promise(function (go) { setTimeout(go, 1500); })
+            .then(function () { return claim(info, tries - 1); });
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+
+  window.slPaysheetPaid = function (info) {
+    try { if (window.slCloseCheckout) window.slCloseCheckout(); } catch (e) {}
+    info = info || {};
+    var who = info.email || "";
+    claim(info, 3).then(function (d) {
+      if (d && d.code && window.SLUnlock && window.SLUnlock.save) {
+        window.SLUnlock.save({
+          email: d.email || who, code: d.code,
+          product: d.product || "", unlockType: d.unlockType || "",
+          collectorNo: d.collectorNo || null
+        });
+        if (window.skyGo) window.skyGo("player");
+        say(EN ? "Unlocked. You can listen right now." : "已經解鎖了，現在就可以聽。");
+        return;
+      }
+      if (window.skyGo) window.skyGo("purchase");
+      say(EN
+        ? "Payment complete. Your code is on its way to " + who + "."
+        : "付款完成，兌換碼已經寄到 " + who + "。");
+    });
   };
   /* 從銀行 3D 驗證頁回來時接手 */
   function resume() { try { window.EcpayPaysheet && window.EcpayPaysheet.resume(); } catch (e) {} }
