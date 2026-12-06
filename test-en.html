@@ -1769,6 +1769,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 /* 時間數字也跟著亮一點 */
 #screen-player.cp-ready.cp-ready .np-times { color: rgba(255, 246, 230, .92) !important; }
 </style>
+<link rel="stylesheet" href="ecpay-paysheet.css">
 </head>
 <body class="cp-player-visible">
 <div id="stage">
@@ -3689,14 +3690,28 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       showErr("");
       try { localStorage.setItem("slv3:lastEmail", em); } catch (e) {}
       btn.disabled = true; var label = btn.textContent; btn.textContent = T.ordering;
+      var back = function () { btn.disabled = false; btn.textContent = label; };
+      /* 付款面板：從畫面下方滑上來，刷卡欄位留在 App 裡（綠界站內付 2.0）。
+       * 面板關掉或開不起來就把按鈕放回去，使用者可以再按一次。 */
+      if (window.EcpayPaysheet) {
+        window.slCloseCheckout = function () { closeAll(); };
+        window.EcpayPaysheet.start({
+          email: em, sku: (P[key] && P[key].key) || key,
+          item: p.name, amount: p.price,
+          extra: { ref: getRef() },   /* 藝人推廣碼一起送到後台 */
+          onCancel: back
+        }).then(function (ok) { if (!ok) back(); }, back);
+        return;
+      }
+      /* 萬一面板的程式沒載進來：照舊整頁跳綠界，不要讓人卡在這裡 */
       fetch(W + "/ecpay/create", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productKey: (P[key] && P[key].key) || key, email: em, ref: getRef() }) })
         .then(function (r) { return r.text(); })
         .then(function (html) {
           if (html.indexOf("<form") < 0) throw new Error("bad");
-          document.open(); document.write(html); document.close();   /* 自動送出 → 轉到綠界 */
+          document.open(); document.write(html); document.close();
         })
-        .catch(function () { btn.disabled = false; btn.textContent = label; showErr(T.orderFail); });
+        .catch(function () { back(); showErr(T.orderFail); });
     });
   }
 
@@ -4022,6 +4037,53 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   }
   setTimeout(beat, 1500); setInterval(beat, 25000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) beat(); });
+})();
+</script>
+<script>
+/* 綠界付款面板（站內付 2.0）設定 — 2026-12-06 照 ecpay-paysheet 交付包接上。
+ * demo: true 是假資料模式：面板會從下面滑上來，但不連綠界、不連後台、不會扣款，純粹看畫面。
+ * 後台的 /ecpg/token 接好之後把 demo 改成 false，其他都不用動。 */
+window.ECPAY_PAYSHEET_CONFIG = {
+  demo: true,
+  apiBase: "https://secret-lover-ost-api.anthonywen0693.workers.dev",
+  lang: "en",
+  subLabel: "Subtotal",
+  /* 顏色照秘密關係的粉色走（App 本身的 --sl-pink / --grad） */
+  brand: {
+    accent: "#f29bc2",
+    accentBg: "linear-gradient(135deg, #f29bc2, #c9b0ec 52%, #afc7f6)",
+    onAccent: "#1a1220",
+    card1: "#2c1f33", card2: "#0d0a12",
+    bg: "#16111c", field: "#211a29", line: "#3d3346",
+    text: "#ffffff", muted: "rgba(255,255,255,.62)", ok: "#9ee6b4",
+    font: "'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif"
+  },
+  onPaid: function (info) { if (window.slPaysheetPaid) window.slPaysheetPaid(info); },
+  onCancel: function () {},
+  onFail: function () {}
+};
+</script>
+<script src="ecpay-paysheet.js"></script>
+<script id="sl-paysheet">
+/* 付款成功後：收掉結帳頁，跳到 OWN，告訴使用者兌換碼寄去哪裡。 */
+(function () {
+  var EN = document.documentElement.lang === "en";
+  window.slPaysheetPaid = function (info) {
+    try { if (window.slCloseCheckout) window.slCloseCheckout(); } catch (e) {}
+    if (window.skyGo) window.skyGo("purchase");
+    var who = (info && info.email) || "";
+    var msg = EN
+      ? "Payment complete. Your code is on its way to " + who + "."
+      : "付款完成，兌換碼已經寄到 " + who + "。";
+    /* 用面板自己的 iOS 通知樣式橫幅，比原本的小字提示看得清楚 */
+    if (window.EcpayPaysheet && window.EcpayPaysheet.banner) window.EcpayPaysheet.banner(msg);
+    else if (window.skyBanner) window.skyBanner(msg);
+    else if (window.__skyEngine && window.__skyEngine.toast) window.__skyEngine.toast(msg);
+  };
+  /* 從銀行 3D 驗證頁回來時接手 */
+  function resume() { try { window.EcpayPaysheet && window.EcpayPaysheet.resume(); } catch (e) {} }
+  if (document.readyState === "complete") resume();
+  else window.addEventListener("load", resume);
 })();
 </script>
 </body>
