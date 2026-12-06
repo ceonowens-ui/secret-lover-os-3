@@ -227,7 +227,12 @@
     sh.querySelector(".ecpg-it").textContent = o.item || "";
     sh.querySelector(".ecpg-st").textContent = o.subLabel || (en ? "Subtotal" : "小計");
     document.body.appendChild(mask); document.body.appendChild(sh);
-    requestAnimationFrame(function () { mask.classList.add("in"); sh.classList.add("in"); });
+    /* 先強迫瀏覽器把「在畫面下方」這個起點算出來，再加 .in，不然單一個 rAF 有時候
+     * 起點還沒生效就被蓋掉，面板會直接出現在原地，看起來像從上面蓋下來。 */
+    void sh.offsetHeight;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { mask.classList.add("in"); sh.classList.add("in"); });
+    });
 
     var payBtn = sh.querySelector(".ecpg-pay"), wait = sh.querySelector(".ecpg-wait"), closed = false, paying = false;
     var failLoad = function () { wait.textContent = en ? "Card form failed to load. Close and try again." : "刷卡欄位載入失敗，請關掉再試一次。"; };
