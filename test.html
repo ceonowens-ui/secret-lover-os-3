@@ -1693,6 +1693,12 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #nav-wrap #nav .navbtn::after { bottom: 3px; height: 3.5px; }
 #nav-wrap #nav .navbtn { padding-bottom: 8px !important; }
 
+/* ===== 播放器下排：只留圖案，不要 LYRICS／OPEN 的字（2026-12-06 CÉON 要簡潔）=====
+ * 圖案也換了：歌詞＝有字的歌詞卡，專輯＝唱片套＋露出來的唱片（body.html 的 svg）。 */
+#screen-player #cp-open-lyrics .cp-caption, #screen-player #cp-open-queue .cp-caption { display: none !important; }
+#screen-player #cp-open-lyrics svg, #screen-player #cp-open-queue svg { width: 25px !important; height: 25px !important; }
+#screen-player #cp-open-lyrics, #screen-player #cp-open-queue { min-width: 48px; opacity: .92; }
+
 </style>
 </head>
 <body class="cp-player-visible">
@@ -1723,13 +1729,13 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
         <div class="prog-glow" id="prog-glow"></div>
         <div class="prog-dot" id="prog-dot">拓</div>
       </div>
-      <div class="np-times"><span id="t-cur">0:00</span><button type="button" id="cm-btn" aria-label="心情牆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"></path></svg><span class="cp-caption">COMMENTS</span></button><span id="t-dur">0:00</span></div>
+      <div class="np-times"><span id="t-cur">0:00</span><span id="t-dur">0:00</span></div>
       <div class="np-controls">
-        <button type="button" id="cp-open-lyrics" class="cp-icon" aria-label="顯示歌詞" title="顯示歌詞"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg><span class="cp-caption">LYRICS</span></button>
+        <button type="button" id="cp-open-lyrics" class="cp-icon" aria-label="顯示歌詞" title="顯示歌詞"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="2.6"></rect><path d="M8.3 7.6h7.4M8.3 11.6h7.4M8.3 15.6h4.4"></path></svg><span class="cp-caption">LYRICS</span></button>
         <button class="btn-ghost" id="btn-prev" title="上一首" type="button" aria-label="上一首"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M11 12 20 5.5v13L11 12zm-8 0L12 5.5v13L3 12z"></path></svg></button>
         <button class="btn-play" id="btn-play" title="播放 / 暫停" aria-label="播放" type="button"><svg width="23" height="23" viewBox="0 0 24 24"><path id="play-icon-path" d="M8 5v14l11-7z"></path></svg></button>
         <button class="btn-ghost" id="btn-next" title="下一首" type="button" aria-label="下一首"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M13 12 4 18.5v-13L13 12zm8 0-9 6.5v-13L21 12z"></path></svg></button>
-        <button type="button" id="cp-open-queue" class="cp-icon" aria-label="Open" title="打開歌單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h12M9 11h12M9 17h12"></path><circle cx="4" cy="5" r="1"></circle><circle cx="4" cy="11" r="1"></circle><circle cx="4" cy="17" r="1"></circle></svg><span class="cp-caption">OPEN</span></button>
+        <button type="button" id="cp-open-queue" class="cp-icon" aria-label="Open" title="打開歌單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle></svg><span class="cp-caption">OPEN</span></button>
       </div>
     </div>
     <button type="button" id="btn-loop" hidden aria-hidden="true" tabindex="-1"></button>
@@ -2230,7 +2236,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   $("btn-play").addEventListener("click", function () { toggle(); hap(8); });
   $("btn-prev").addEventListener("click", prev);
   $("btn-next").addEventListener("click", next);
-  $("cm-btn").addEventListener("click", function () { go("mood"); });   /* COMMENTS → 心情牆 */
+  var cmBtn = $("cm-btn"); if (cmBtn) cmBtn.addEventListener("click", function () { go("mood"); });  /* 舊版 COMMENTS 鍵；現在版面已拿掉 */
   $("cp-open-queue").addEventListener("click", function () { if (window.SkyOpen) window.SkyOpen.openBrowse(); });
   (function loopBtn() {
     var b = $("btn-loop"); if (lsGet(LSLOOP, false)) b.classList.add("on");
