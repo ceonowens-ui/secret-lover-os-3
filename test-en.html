@@ -1715,21 +1715,30 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 #screen-player.cp-ready .np-card, #screen-player.cp-ready #cp-transport {
   text-shadow: 0 1px 12px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.55); }
 
-/* ===== 時間軸重做成漫畫感（2026-12-06）=====
- * 外面那個玻璃長框拿掉；線改成手繪的波浪墨線，走過的部分是粉色，播放點是一顆四角星。 */
-#screen-player #cp-transport::before { display: none !important; }
-#screen-player.cp-ready #prog { height: 16px !important; background: none !important; border-radius: 0 !important; }
-#screen-player.cp-ready #prog::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'%3E%3Cpath d='M0 8 Q5.5 3 11 8 T22 8' fill='none' stroke='%23f3ecff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center; opacity: .55;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .55)); }
-#screen-player.cp-ready #prog-fill { height: 100% !important; border-radius: 0 !important; z-index: 1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'%3E%3Cpath d='M0 8 Q5.5 3 11 8 T22 8' fill='none' stroke='%23f49ec4' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center !important;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .6)); }
-#screen-player.cp-ready #prog-dot { width: 24px !important; height: 24px !important; z-index: 2;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1Q12 12 23 12Q12 12 12 23Q12 12 1 12Q12 12 12 1Z' fill='%23fff1cc' stroke='%23b9743c' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important; border-radius: 0 !important;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)) drop-shadow(0 0 7px rgba(255, 214, 120, .95)); }
-#screen-player.cp-ready #prog-dot:empty { width: 24px !important; height: 24px !important; }
-#screen-player .np-times { font-variant-numeric: tabular-nums; }
+/* ===== 分頁島矮一點，裡面的圖和字一起縮（2026-12-06 CÉON）===== */
+:root { --dock-nav-h: 56px; }
+#nav-wrap #nav .navbtn { gap: 0 !important; padding-bottom: 5px !important; }
+#nav-wrap #nav .navbtn .sl-navimg { width: 25px; height: 25px; }
+#nav-wrap #nav .navbtn .navlbl { width: 40px; height: 12px; margin-top: 2px; }
+#nav-wrap #nav .navbtn[data-screen="purchase"] .navlbl { width: 35px; }
+#nav-wrap #nav .navbtn .navico::before { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+#nav-wrap #nav .navbtn .navico::after { left: -10px; right: -10px; top: -5px; bottom: -3px; }
+#nav-wrap #nav .navbtn::after { bottom: 0; height: 2.5px; width: 22px; margin-left: -11px; }
+
+/* ===== 時間軸：一條金色的線（2026-12-06 CÉON 說不要彎的，要好拖）=====
+ * 外面那個玻璃長框拿掉；線是直的、兩端圓的，走過的是金色，播放點是一顆小金星好抓。 */
+#screen-player.cp-ready #cp-transport::before { display: none !important; }
+#screen-player.cp-ready #prog { height: 3px !important; border-radius: 999px !important;
+  background: rgba(255, 255, 255, .3) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+#screen-player.cp-ready #prog::before { top: -20px; bottom: -20px; }        /* 手指好按的範圍 */
+#screen-player.cp-ready #prog-fill { height: 100% !important; border-radius: 999px !important; z-index: 1;
+  background: linear-gradient(90deg, #e8bd72, #f7d98f) !important;
+  box-shadow: 0 0 8px rgba(247, 207, 114, .55); }
+#screen-player.cp-ready #prog-dot { width: 18px !important; height: 18px !important; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1Q12 12 23 12Q12 12 12 23Q12 12 1 12Q12 12 12 1Z' fill='%23fbe3a6'/%3E%3C/svg%3E") center / contain no-repeat !important; border-radius: 0 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)) drop-shadow(0 0 6px rgba(255, 214, 120, .95)); }
+#screen-player.cp-ready #prog-dot:empty { width: 18px !important; height: 18px !important; }
+#screen-player.cp-ready .np-times { font-variant-numeric: tabular-nums; }
 
 </style>
 </head>
