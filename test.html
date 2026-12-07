@@ -3691,8 +3691,9 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       btn.disabled = true; var label = btn.textContent; btn.textContent = T.ordering;
       var back = function () { btn.disabled = false; btn.textContent = label; };
       /* 付款面板：從畫面下方滑上來，刷卡欄位留在 App 裡（綠界站內付 2.0）。
+       * 站內付 2.0 還沒開通，所以 SL_USE_PAYSHEET 先是 false，走下面「之前那套」。
        * 面板關掉或開不起來就把按鈕放回去，使用者可以再按一次。 */
-      if (window.EcpayPaysheet) {
+      if (window.SL_USE_PAYSHEET && window.EcpayPaysheet) {
         window.slCloseCheckout = function () { closeAll(); };
         window.EcpayPaysheet.start({
           email: em, sku: (P[key] && P[key].key) || key,
@@ -3702,7 +3703,8 @@ document.addEventListener("touchstart", function () {}, { passive: true });
         }).then(function (ok) { if (!ok) back(); }, back);
         return;
       }
-      /* 萬一面板的程式沒載進來：照舊整頁跳綠界，不要讓人卡在這裡 */
+      /* 之前那套（現在就是走這條）：整頁跳到綠界的付款頁，付完再回來。
+       * 這是正式站一直在用、已經收過錢的流程，不用重新接。 */
       fetch(W + "/ecpay/create", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productKey: (P[key] && P[key].key) || key, email: em, ref: getRef() }) })
         .then(function (r) { return r.text(); })
@@ -4039,9 +4041,17 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 })();
 </script>
 <script>
+/* 金流先接之前已經在用的那套 — 2026-12-07 CÉON 決定。
+ * 站內付 2.0 還沒開通（等業務那邊），所以按「前往付款」還是整頁跳綠界，跟正式站一樣。
+ * 下面的付款面板程式和設計都留著，開通之後只要：
+ *   1. SL_USE_PAYSHEET 改成 true
+ *   2. demo 改成 false
+ *   3. 後台把 /ecpg/token 那幾支接上
+ * 其他都不用動。 */
+window.SL_USE_PAYSHEET = false;
+
 /* 綠界付款面板（站內付 2.0）設定 — 2026-12-06 照 ecpay-paysheet 交付包接上。
- * demo: true 是假資料模式：面板會從下面滑上來，但不連綠界、不連後台、不會扣款，純粹看畫面。
- * 後台的 /ecpg/token 接好之後把 demo 改成 false，其他都不用動。 */
+ * demo: true 是假資料模式：面板不連綠界、不連後台、不會扣款，純粹看畫面。 */
 window.ECPAY_PAYSHEET_CONFIG = {
   demo: true,
   apiBase: "https://secret-lover-ost-api.anthonywen0693.workers.dev",
