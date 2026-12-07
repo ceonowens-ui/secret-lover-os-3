@@ -3688,6 +3688,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { showErr(T.emailBad); input.focus(); return; }
       showErr("");
       try { localStorage.setItem("slv3:lastEmail", em); } catch (e) {}
+      var EN_PAGE = document.documentElement.lang === "en";
       btn.disabled = true; var label = btn.textContent; btn.textContent = T.ordering;
       var back = function () { btn.disabled = false; btn.textContent = label; };
       /* 付款面板：從畫面下方滑上來，刷卡欄位留在 App 裡（綠界站內付 2.0）。
@@ -3695,6 +3696,11 @@ document.addEventListener("touchstart", function () {}, { passive: true });
        * 面板關掉或開不起來就把按鈕放回去，使用者可以再按一次。 */
       if (window.SL_USE_PAYSHEET && window.EcpayPaysheet) {
         window.slCloseCheckout = function () { closeAll(); };
+        if (window.EcpayPaysheet.banner) {
+          window.EcpayPaysheet.banner(EN_PAGE
+            ? "Demo panel — nothing is charged."
+            : "這是展示用的刷卡面板，不會真的扣款。");
+        }
         window.EcpayPaysheet.start({
           email: em, sku: (P[key] && P[key].key) || key,
           item: p.name, amount: p.price,
@@ -4073,12 +4079,15 @@ document.addEventListener("touchstart", function () {}, { passive: true });
  *   2. demo 改成 false
  *   3. 後台把 /ecpg/token 那幾支接上
  * 其他都不用動。 */
-window.SL_USE_PAYSHEET = false;
+/* 網址後面加 ?paysheet=1（例如 test.html?paysheet=1）就打開站內刷卡面板，
+ * 讓 CÉON 先看畫面。這是展示模式：卡號欄位是假的、不連綠界、不會扣款。
+ * 沒加這個參數的人照舊走整頁跳綠界的真付款，不受影響。 */
+window.SL_USE_PAYSHEET = /[?&]paysheet=1\b/.test(location.search);
 
 /* 綠界付款面板（站內付 2.0）設定 — 2026-12-06 照 ecpay-paysheet 交付包接上。
  * demo: true 是假資料模式：面板不連綠界、不連後台、不會扣款，純粹看畫面。 */
 window.ECPAY_PAYSHEET_CONFIG = {
-  demo: true,
+  demo: true,   /* 站內付 2.0 還沒開通，所以面板一定是展示模式 */
   apiBase: "https://secret-lover-ost-api.anthonywen0693.workers.dev",
   lang: "zh",
   subLabel: "小計",
