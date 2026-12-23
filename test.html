@@ -1768,6 +1768,23 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
   filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .7)) drop-shadow(0 0 8px rgba(0, 0, 0, .4)); }
 /* 時間數字也跟著亮一點 */
 #screen-player.cp-ready.cp-ready .np-times { color: rgba(255, 246, 230, .92) !important; }
+
+/* ---------- 2026-12-24 上線前修正 ---------- */
+/* CÉON 規則「不要很小很小的字」：裝飾英文拿掉，其他要看的字最小 15px */
+#np-label, #screen-merch .sv3-brand, #unlock-title-en, #sl-unlock-done .own-collection-title > div { display: none !important; }
+#screen-purchase #unlock-subtitle { margin-top: 0; }
+#screen-player #t-cur, #screen-player #t-dur, #screen-purchase .own-b-artist, #screen-merch .sv3-sub, #screen-merch .sv3-lead, #screen-merch .sl-save, #screen-merch .sl-policy-b, #screen-merch .sl-policy-b p, #screen-merch .sl-policy-b a,
+#screen-mood .slf-label, #screen-mood .slf-tag, #screen-mood .slf-chars, #screen-mood #mood-chars, #screen-mood .slf-note-t, #screen-mood .slf-note-w,
+#screen-purchase #sl-unlock-form .page-note.sl-note, #sl-unlock-done #btn-unlock-more, #sl-unlock-done #unlocked-plan-note, .tk-layer .cx9-hold { font-size: 15px !important; }
+#sl-unlock-form .form-label { font-size: 16px; letter-spacing: .04em; color: var(--sl-soft); }
+/* 結帳：付款前要勾選同意 */
+.sl-agree { position: relative; display: flex; align-items: center; gap: 13px; margin: 14px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgb(18, 16, 16); color: var(--ink); font-size: 16px; line-height: 1.55; cursor: pointer; }
+.sl-agree input { position: absolute; left: 14px; top: 50%; width: 26px; height: 26px; margin: -13px 0 0; opacity: 0; }
+.sl-agree i { position: relative; flex: none; width: 26px; height: 26px; border: 2px solid var(--g); border-radius: 8px; }
+.sl-agree input:checked + i { background: var(--g); }
+.sl-agree input:checked + i::after { content: ""; position: absolute; left: 7px; top: 2px; width: 7px; height: 13px; border: solid rgb(22, 12, 19); border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.sl-agree input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
+.sl-agree.need { border-color: rgb(255, 183, 213); box-shadow: 0 0 0 1px rgb(255, 183, 213); }
 </style>
 <link rel="stylesheet" href="ecpay-paysheet.css">
 </head>
@@ -1889,7 +1906,7 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
             <p>・付款後若 24 小時內未收到兌換碼,請先檢查垃圾郵件;仍未收到請來信 <a href="mailto:anthonywen0693@gmail.com">anthonywen0693@gmail.com</a>,我們會協助補發。</p>
             <p>・數位商品於兌換碼寄達時即完成交付;<b>兌換碼尚未使用</b>者,可於購買後 7 天內來信申請退款,已使用則恕不退款。</p>
             <p>・付款由綠界科技(ECPay)安全處理,本站不會取得或儲存您的信用卡資訊。</p>
-            <p>・購買即表示同意上述說明。</p>
+            <p>・前往付款前，會請您勾選同意以上說明。</p>
           </div>
         </details>
       </div>
@@ -1917,9 +1934,9 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       <div class="form-block sl-form">
         <div class="page-note sl-note">購買後兌換碼會寄到信箱，請用「購買時的 email」解鎖完整專輯</div>
         <label class="form-label" for="in-email">EMAIL</label>
-        <input class="form-input" id="in-email" type="email" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+        <input class="form-input" id="in-email" type="email" enterkeyhint="next" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
         <label class="form-label" for="in-code">兌換碼 · CODE</label>
-        <input class="form-input" id="in-code" type="text" placeholder="SLOV-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input class="form-input" id="in-code" type="text" enterkeyhint="go" placeholder="SLOV-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <label class="form-label" for="pv-artist">藝人推廣碼（選填）</label>
         <input class="form-input" id="pv-artist" type="text" placeholder="JUNHAO / CHANCE" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button type="button" class="sl-cta" id="btn-redeem">解鎖</button>
@@ -2069,6 +2086,10 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
       artistThanks: "已為你記錄支持的藝人：",
       emailBad: "請輸入正確的 Email",
       orderFail: "建立訂單失敗，請稍後再試",
+      agree: "我已閱讀並同意購買說明。這是數位內容，兌換碼用過後就不能退款，也不適用七天鑑賞期。",
+      agreeFirst: "請先勾選同意，再前往付款",
+      justPaid: "這個 Email 剛剛已經付款成功，不用再付一次。兌換碼在信箱裡，沒看到請找一下垃圾信匣。",
+      revoked: "這組兌換碼已經退款，不能再使用",
       ordering: "正在建立付款訂單…",
       moodName: "匿名聽眾", moodDefault: "聽歌中", moodSaved: "已收藏這個瞬間 ♡", moodBtn: "留下心情", now: "剛剛",
       ownBoth: ["已解鎖 完整原聲典藏版", "歌曲原聲帶 + 原創配樂集全部開放"],
@@ -2147,7 +2168,12 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     lsSet(LSU, { unlocked: true, entries: list });
     fire(); paint();
   }
-  window.SLUnlock = { list: unlockList, owned: ownedTypes, has: hasCategory, save: unlockNow, typeOf: typeOfEntry };
+  function dropCode(code) {
+    var rest = unlockList().filter(function (e) { return e.code !== code; });
+    lsSet(LSU, rest.length ? { unlocked: true, entries: rest } : {});
+    fire(); paint();
+  }
+  window.SLUnlock = { drop: dropCode, list: unlockList, owned: ownedTypes, has: hasCategory, save: unlockNow, typeOf: typeOfEntry };
 
   /* ---------- Audio ---------- */
   var audio = new Audio();
@@ -2280,16 +2306,19 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 
   /* ---------- 分頁 ---------- */
   var SCREENS = ["player", "mood", "merch", "purchase"];
+  function placeInd() {
+    var ind = $("nav-ind"), first = document.querySelector("#nav .navbtn"), on = document.querySelector("#nav .navbtn.active");
+    if (ind && first && on) ind.style.transform = "translateX(" + (on.offsetLeft - first.offsetLeft) + "px)";
+  }
   function go(name) {
     if (SCREENS.indexOf(name) < 0) name = "player";
     SCREENS.forEach(function (s) { var el = $("screen-" + s); if (el) el.classList.toggle("active", s === name); });
-    var btns = document.querySelectorAll("#nav .navbtn"), ind = $("nav-ind"), first = btns[0];
-    Array.prototype.forEach.call(btns, function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll("#nav .navbtn"), function (b) {
       var on = b.getAttribute("data-screen") === name;
       b.classList.toggle("active", on);
-      if (on) { b.setAttribute("aria-current", "page"); if (ind && first) ind.style.transform = "translateX(" + (b.offsetLeft - first.offsetLeft) + "px)"; }
-      else b.removeAttribute("aria-current");
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
+    placeInd();
     document.body.classList.toggle("cp-player-visible", name === "player");
     var el = $("screen-" + name); if (el && name !== "player") el.scrollTop = 0;
     try { if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) document.activeElement.blur(); } catch (e) {}
@@ -2300,7 +2329,8 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
     var b = ev.target.closest && ev.target.closest("#nav .navbtn");
     if (b) { go(b.getAttribute("data-screen")); hap(8); }
   });
-  window.addEventListener("resize", function () { var a = document.querySelector("#nav .navbtn.active"); if (a) go(a.getAttribute("data-screen")); });
+  /* 手機轉向、Android 打開鍵盤都會觸發 resize：只移動底線，不要重新換頁（換頁會把結帳頁關掉） */
+  window.addEventListener("resize", placeInd);
 
   /* ---------- 按鈕 ---------- */
   $("btn-play").addEventListener("click", function () { toggle(); hap(8); });
@@ -3649,6 +3679,33 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   function closeAll() { while (layers.length) pop(); }
   window.slShopClose = closeAll;
 
+  /* iPhone 的鍵盤是蓋在網頁上面，貼在底部的「前往付款」會被擋住。
+   * 鍵盤打開時讓結帳頁只佔鍵盤上面看得到的範圍，收起來就還原。 */
+  (function aboveKeyboard() {
+    var v = window.visualViewport, L = null, raf = 0;
+    if (!v) return;
+    function clear() { if (L) { L.style.top = L.style.bottom = L.style.height = L.style.boxShadow = ""; L = null; } }
+    function fit() {
+      raf = 0;
+      var a = document.activeElement, lay = a && a.tagName === "INPUT" && a.type !== "checkbox" && a.closest(".tk-layer");
+      if (!lay || v.scale > 1.05 || window.innerHeight - v.height < 120) { clear(); return; }
+      var first = L !== lay; if (first) clear();
+      L = lay; lay.style.top = v.offsetTop + "px"; lay.style.bottom = "auto"; lay.style.height = v.height + "px";
+      if (window.innerWidth < 520) lay.style.boxShadow = "0 0 0 100vmax #0B0A09";   /* 鍵盤圓角後面不要透出底下那一頁 */
+      if (first) { var r = a.getBoundingClientRect(), b = lay.getBoundingClientRect(); lay.scrollTop += r.top - b.top - (b.height - r.height) * .4; }
+    }
+    function soon() { if (!raf) raf = requestAnimationFrame(fit); }
+    v.addEventListener("resize", soon); v.addEventListener("scroll", soon);
+    document.addEventListener("focusin", soon);
+    document.addEventListener("focusout", function () { setTimeout(soon, 120); });
+  })();
+
+  /* 告訴後台從哪一頁來買，付完款、購買信都會回到同一頁 */
+  var PAGE = (/\/(test-en|test|en)(\.html)?$/.exec(location.pathname) || [0, "zh"])[1];
+  /* 從綠界按「上一頁」回來時，畫面會停在離開前的樣子：把付款按鈕放回可以按 */
+  var payBack = null;
+  window.addEventListener("pageshow", function (e) { if (e.persisted && payBack) payBack(); });
+
   function detail(key) {
     var p = P[key]; if (!p) return;
     var info = p.feats.map(function (f) { return "<p>" + CHK + " " + esc(f) + "</p>"; }).join("") + (p.sub ? '<p class="sl-dsub">' + esc(p.sub) + "</p>" : "");
@@ -3673,24 +3730,33 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       '<div class="cx9-total"><div><span>' + T.subtotal + '</span><b>NT$' + p.price + '</b></div><div class="tot"><span>' + T.total + '</span><b>NT$' + p.price + '</b></div></div>' +
       '<div class="cx9-hold cx9-hold-b">' + T.emailHold + '</div>' +
       '<h3 class="cx9-h3">' + T.buyInfo + '</h3>' +
-      '<div class="cx9-form"><label class="cx9-row" data-row="email"><span>Email</span><input data-cf="email" id="pv-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="your@email.com" aria-required="true"></label></div>' +
+      '<div class="cx9-form"><label class="cx9-row" data-row="email"><span>Email</span><input data-cf="email" id="pv-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="done" placeholder="your@email.com" aria-required="true"></label></div>' +
       '<p class="cx9-err" role="alert" hidden></p>' +
+      '<label class="sl-agree"><input type="checkbox" data-cf="agree"><i aria-hidden="true"></i><span>' + T.agree + '</span></label>' +
       '<details class="cx9-acc"><summary>' + T.policy + '</summary><div class="cx9-acc-b">' + POLICY + '</div></details>' +
       '<div class="cx9-foot"><button type="button" class="cx9-cta" data-cx="pay">' + T.pay + ' · NT$' + p.price + '</button></div></div>', "cxc");
     var input = el.querySelector("[data-cf=email]"), err = el.querySelector(".cx9-err"), btn = el.querySelector("[data-cx=pay]");
     try { var last = localStorage.getItem("slv3:lastEmail"); if (last) input.value = last; } catch (e) {}
+    var agree = el.querySelector("[data-cf=agree]"), agreeBox = el.querySelector(".sl-agree"), openedAt = Date.now();
     function showErr(m) { err.textContent = m; err.hidden = !m; }
     input.addEventListener("input", function () { showErr(""); });
+    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); input.blur(); } });
+    agree.addEventListener("change", function () { agreeBox.classList.remove("need"); if (agree.checked) showErr(""); });
     el.addEventListener("click", function (ev) {
       if (ev.target.closest("[data-act=back]")) { pop(); return; }
-      if (!ev.target.closest("[data-cx=pay]") || btn.disabled) return;
+      if (!ev.target.closest("[data-cx=pay]") || btn.disabled || Date.now() - openedAt < 400) return;   /* 上一頁連點兩下的第二下不算 */
       var em = (input.value || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { showErr(T.emailBad); input.focus(); return; }
+      if (!agree.checked) {
+        agreeBox.classList.add("need"); showErr(T.agreeFirst); input.blur();
+        agreeBox.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+      }
       showErr("");
       try { localStorage.setItem("slv3:lastEmail", em); } catch (e) {}
       var EN_PAGE = document.documentElement.lang === "en";
       btn.disabled = true; var label = btn.textContent; btn.textContent = T.ordering;
-      var back = function () { btn.disabled = false; btn.textContent = label; };
+      var back = payBack = function () { btn.disabled = false; btn.textContent = label; };
       /* 付款面板：從畫面下方滑上來，刷卡欄位留在 App 裡（綠界站內付 2.0）。
        * 站內付 2.0 還沒開通，所以 SL_USE_PAYSHEET 先是 false，走下面「之前那套」。
        * 面板關掉或開不起來就把按鈕放回去，使用者可以再按一次。 */
@@ -3711,10 +3777,17 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       }
       /* 之前那套（現在就是走這條）：整頁跳到綠界的付款頁，付完再回來。
        * 這是正式站一直在用、已經收過錢的流程，不用重新接。 */
-      fetch(W + "/ecpay/create", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productKey: (P[key] && P[key].key) || key, email: em, ref: getRef() }) })
-        .then(function (r) { return r.text(); })
+      /* 20 秒沒回應就停下來，讓人可以再按一次，不會一直停在「正在建立付款訂單」 */
+      var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      fetch(W + "/ecpay/create", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ productKey: (P[key] && P[key].key) || key, email: em, ref: getRef(), page: PAGE, agree: true }) })
+        .then(function (r) {
+          if (r.status === 409) { var x = new Error("paid"); x.paid = true; throw x; }   /* 剛付過同樣的東西，不讓人重複扣款 */
+          return r.text();
+        })
         .then(function (html) {
+          clearTimeout(timer);
+          setTimeout(back, 20000);   /* 綠界的頁面一直打不開時，按鈕也要放回來 */
           if (html.indexOf("<form") < 0) throw new Error("bad");
           /* iPhone Safari 上 document.write 進來的表單常常不會自己送出，整頁就停住。
            * 改成把綠界那張表單原封不動搬到現在這一頁，再由我們自己送出去，才會真的跳過去。 */
@@ -3743,7 +3816,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
           /* 真的不行再退回舊做法，至少不會卡在原地 */
           if (!ok) { document.open(); document.write(html); document.close(); }
         })
-        .catch(function () { back(); showErr(T.orderFail); });
+        .catch(function (e) { clearTimeout(timer); back(); showErr(e && e.paid ? T.justPaid : T.orderFail); });
     });
   }
 
@@ -3786,15 +3859,19 @@ document.addEventListener("touchstart", function () {}, { passive: true });
     }
     backfill();
   }
-  /* 之前就解鎖、還沒有編號的人：背景問一次後台補上（不改解鎖狀態） */
+  /* 每次打開在背景問一次後台：還沒有編號的補上；已經退款的收回解鎖。連不上就維持原狀 */
   var asked = {};
   function backfill() {
     U.list().forEach(function (e) {
-      if (e.collectorNo || !e.email || !e.code || asked[e.code]) return;
+      if (!e.email || !e.code || asked[e.code]) return;
       asked[e.code] = 1;
       fetch(W + "/verify", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ email: e.email, code: e.code }) })
         .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok && d.collectorNo) U.save({ email: e.email, code: e.code, product: e.product || d.product || "", unlockType: e.unlockType || d.unlockType || "", collectorNo: d.collectorNo }); paint(); })
+        .then(function (d) {
+          if (d && d.revoked) { U.drop(e.code); toast(T.revoked); paint(); return; }
+          if (!d || !d.ok || !d.collectorNo || e.collectorNo) return;
+          U.save({ email: e.email, code: e.code, product: e.product || d.product || "", unlockType: e.unlockType || d.unlockType || "", collectorNo: d.collectorNo }); paint();
+        })
         .catch(function () {});
     });
   }
@@ -3811,7 +3888,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
       .then(function (r) { return r.json(); })
       .then(function (data) {
         btn.disabled = false;
-        if (!data || !data.ok) { toast((data && data.message) || T.badCode); return; }
+        if (!data || !data.ok) { toast(data && data.revoked ? T.revoked : T.badCode); return; }
         U.save({ email: email, code: code, product: data.product || "", unlockType: data.unlockType || "", collectorNo: data.collectorNo || null });
         $("sl-unlock-form").__keep = false;
         $("in-code").value = "";
@@ -3821,6 +3898,13 @@ document.addEventListener("touchstart", function () {}, { passive: true });
         if (navigator.vibrate) { try { navigator.vibrate([12, 30, 12, 30, 40]); } catch (e) {} }
       })
       .catch(function () { btn.disabled = false; toast(T.offline); });
+  });
+  [["in-email", "in-code"], ["in-code", ""]].forEach(function (p) {
+    $(p[0]).addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" || ev.isComposing) return;
+      ev.preventDefault();
+      if (p[1]) $(p[1]).focus(); else { this.blur(); $("btn-redeem").click(); }
+    });
   });
   $("own-rd-open").addEventListener("click", function () { window.skyGo("merch"); });
   $("btn-goto-player").addEventListener("click", function () { window.skyGo("player"); });
@@ -3836,6 +3920,27 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   });
   document.addEventListener("sl:screen", function (e) { if (e.detail === "purchase") paint(); });
   paint();
+
+  /* 從付款結果頁、購買信回來的網址：
+   * #shop 回購買頁；#own 打開解鎖頁；#own=兌換碼 先填好，自己按解鎖；#unlock=兌換碼 直接解鎖（付款完成頁的按鈕） */
+  function fromLink() {
+    var m = /^#(shop|own|unlock)(?:=([A-Za-z0-9-]{6,24}))?$/.exec(location.hash || ""), left = !m && history.state && history.state.tk;
+    if (!m && !left) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    /* 沒付完就按上一頁、整頁重新載入：回到購買頁，不要丟到播放器 */
+    if (left || m[1] === "shop") { window.skyGo("merch"); return; }
+    window.skyGo("purchase");
+    var code = (m[2] || "").toUpperCase(), mail = "";
+    if (!code || U.list().some(function (e) { return e.code === code; })) return;
+    try { mail = localStorage.getItem("slv3:lastEmail") || ""; } catch (e) {}
+    $("sl-unlock-form").__keep = true; paint();
+    $("in-code").value = code; if (mail) $("in-email").value = mail;
+    var form = $("btn-redeem"), scr = $("screen-purchase"), nav = $("nav-wrap").getBoundingClientRect();
+    scr.scrollTop += Math.max(0, form.getBoundingClientRect().bottom + 24 - nav.top);
+    if (m[1] === "unlock" && mail) form.click();
+  }
+  window.addEventListener("hashchange", fromLink);
+  fromLink();
 })();
 </script>
 <script id="sl-mood">
