@@ -1785,6 +1785,14 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
 .sl-agree input:checked + i::after { content: ""; position: absolute; left: 7px; top: 2px; width: 7px; height: 13px; border: solid rgb(22, 12, 19); border-width: 0 3px 3px 0; transform: rotate(42deg); }
 .sl-agree input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
 .sl-agree.need { border-color: rgb(255, 183, 213); box-shadow: 0 0 0 1px rgb(255, 183, 213); }
+/* 鍵盤打開時：付款按鈕緊接在同意下面，不會被鍵盤上面那條工具列蓋住 */
+.tk-layer.sl-kb .cx9-c { min-height: 0; padding-bottom: 70vh; }
+.tk-layer.sl-kb .cx9-acc { display: none; }
+.tk-layer.sl-kb .cx9-h3 { visibility: hidden; }   /* 捲到頂欄後面，不要透出半截字 */
+/* 剩下的小字（歌單、試聽標籤、在線人數）也升到 15px */
+#so-root .so-b-hero-poster .so-b-hero-kicker, #so-root .so-n-tag, #__presence, .sl-join, #screen-mood .slf-err { font-size: 15px; }
+body.so-on #__presence { display: none; }   /* 歌單、歌詞打開時左上角是返回鍵，不要蓋住 */
+#toast { width: max-content; }   /* 從畫面中間開始排，不寫寬度會太早換行 */
 </style>
 <link rel="stylesheet" href="ecpay-paysheet.css">
 </head>
@@ -1936,9 +1944,9 @@ html[lang="en"] .sv3 .sv3-h1 { letter-spacing: .03em; margin-top: 30px !importan
         <label class="form-label" for="in-email">EMAIL</label>
         <input class="form-input" id="in-email" type="email" enterkeyhint="next" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
         <label class="form-label" for="in-code">REDEEM CODE</label>
-        <input class="form-input" id="in-code" type="text" enterkeyhint="go" placeholder="SLOV-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input class="form-input" id="in-code" type="text" enterkeyhint="go" placeholder="SLOV-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
         <label class="form-label" for="pv-artist">Artist code (optional)</label>
-        <input class="form-input" id="pv-artist" type="text" placeholder="JUNHAO / CHANCE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input class="form-input" id="pv-artist" type="text" placeholder="JUNHAO / CHANCE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
         <button type="button" class="sl-cta" id="btn-redeem">Unlock</button>
       </div>
       <p class="own-rd-note">Not purchased yet?</p>
@@ -3680,20 +3688,21 @@ document.addEventListener("touchstart", function () {}, { passive: true });
   function closeAll() { while (layers.length) pop(); }
   window.slShopClose = closeAll;
 
-  /* iPhone 的鍵盤是蓋在網頁上面，貼在底部的「前往付款」會被擋住。
-   * 鍵盤打開時讓結帳頁只佔鍵盤上面看得到的範圍，收起來就還原。 */
+  /* iPhone 的鍵盤是蓋在網頁上面，貼在底部的「前往付款」會被擋住；新版 Safari 鍵盤上面還浮著一條工具列，
+   * 告訴網頁的高度有時沒扣掉它。所以鍵盤打開時 Email 捲到最上面，同意和付款按鈕緊接在下面（.sl-kb），收起來就還原。 */
   (function aboveKeyboard() {
     var v = window.visualViewport, L = null, raf = 0;
     if (!v) return;
-    function clear() { if (L) { L.style.top = L.style.bottom = L.style.height = L.style.boxShadow = ""; L = null; } }
+    function clear() { if (L) { L.classList.remove("sl-kb"); L.style.top = L.style.bottom = L.style.height = L.style.boxShadow = ""; L = null; } }
     function fit() {
       raf = 0;
       var a = document.activeElement, lay = a && a.tagName === "INPUT" && a.type !== "checkbox" && a.closest(".tk-layer");
-      if (!lay || v.scale > 1.05 || window.innerHeight - v.height < 120) { clear(); return; }
+      /* 新版 iPhone 鍵盤打開時 innerHeight 會跟著變小，要跟不會變的 clientHeight 比 */
+      if (!lay || v.scale > 1.05 || Math.max(window.innerHeight, document.documentElement.clientHeight) - v.height < 120) { clear(); return; }
       var first = L !== lay; if (first) clear();
-      L = lay; lay.style.top = v.offsetTop + "px"; lay.style.bottom = "auto"; lay.style.height = v.height + "px";
+      L = lay; lay.classList.add("sl-kb"); lay.style.top = v.offsetTop + "px"; lay.style.bottom = "auto"; lay.style.height = v.height + "px";
       if (window.innerWidth < 520) lay.style.boxShadow = "0 0 0 100vmax #0B0A09";   /* 鍵盤圓角後面不要透出底下那一頁 */
-      if (first) { var r = a.getBoundingClientRect(), b = lay.getBoundingClientRect(); lay.scrollTop += r.top - b.top - (b.height - r.height) * .4; }
+      if (first) { var top = lay.querySelector(".cx9-bar") || lay; lay.scrollTop += (a.closest(".cx9-form") || a).getBoundingClientRect().top - top.getBoundingClientRect()[top === lay ? "top" : "bottom"] - 8; }
     }
     function soon() { if (!raf) raf = requestAnimationFrame(fit); }
     v.addEventListener("resize", soon); v.addEventListener("scroll", soon);
